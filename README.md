@@ -24,6 +24,7 @@ Your practice data is saved on the device you use. Nothing you log is stored in 
 | `src/woodshed-hour.html` | The source page, the same page that runs as a Claude artifact |
 | `build.py` | Wraps the source into `index.html` with the home-screen and offline extras |
 | `manifest.webmanifest`, `sw.js`, `icons/` | Home-screen install and offline support |
+| `kit/salamander/` | The recorded drum kit (Salamander Drumkit by Alexander Holm, CC BY-SA 3.0; see its README) |
 | `SPEC.md` | Full description of features, data and design, enough to rebuild the tool |
 | `CHANGELOG.md` | What changed in each version |
 | `VERSIONING.md` | Version numbers, the release process, and how to roll back |

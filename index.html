@@ -113,6 +113,7 @@ a.src,.src a{color:var(--accent);text-decoration:underline;text-underline-offset
 .metro .bpm{display:flex;align-items:center;gap:6px}
 .metro input[type=number]{width:64px;text-align:center;border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:5px 4px;font-family:var(--f-mono)}
 .metro select{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:5px 6px}
+#dKit{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:5px 6px;margin-left:6px;color:var(--ink)}
 .beats{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .beats .beat{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line);background:var(--surface);font:500 12px var(--f-mono);color:var(--muted);padding:0;cursor:pointer;transition:background .05s}
 .beats .beat:hover{border-color:var(--muted)}
@@ -518,7 +519,7 @@ footer.status .ver{margin-left:auto;white-space:nowrap}
 <script>
 (function(){
 /* release version: bump with every change (see VERSIONING.md); shown in the footer and saved in backups */
-const APP_VERSION='1.6.0', APP_RELEASED='2026-12-06';
+const APP_VERSION='1.7.0', APP_RELEASED='2026-12-06';
 const CATS = {
   warmup:{label:'Warm-up', v:'--c-warmup'},
   rhythm:{label:'Rhythm & time', v:'--c-rhythm'},
@@ -872,7 +873,7 @@ function setBeatSound(i,k){const a=(metro.beatSnd[metro.beats]||[]).slice();whil
 metro.acc=lsGet('wh.accents',{});
 function isAcc(i){const a=metro.acc[metro.beats];return Array.isArray(a)?a.includes(i):i===0}
 function toggleAcc(i){const a=Array.isArray(metro.acc[metro.beats])?metro.acc[metro.beats].slice():[0];const k=a.indexOf(i);if(k>=0)a.splice(k,1);else a.push(i);metro.acc[metro.beats]=a.sort((x,y)=>x-y);lsSet('wh.accents',metro.acc)}
-function metroStart(){if(!audio())return;if(metro.mode==='drums')drumReset();metro.on=true;metro.beat=0;metro.next=ac.currentTime+0.06;metro.timer=setInterval(schedule,25);schedule();renderMetroBtn()}
+function metroStart(){if(!audio())return;if(metro.mode==='drums'){drumReset();loadKit()}metro.on=true;metro.beat=0;metro.next=ac.currentTime+0.06;metro.timer=setInterval(schedule,25);schedule();renderMetroBtn()}
 function metroStop(){metro.on=false;clearInterval(metro.timer);drum.phase='idle';drum.queue=null;if(drum.next){drum.groove=drum.next;drum.next=null}document.querySelectorAll('[data-beat]').forEach(i=>i.classList.remove('on'));renderMetroBtn()}
 function schedule(){
   if(metro.mode==='drums'){drumSchedule();return}
@@ -910,6 +911,37 @@ const KIT={
   l:(t,v)=>pitchHit(t,140,90,0.7*v,0.3,'sine',bus()),
   n:(t,v)=>pitchHit(t,2500,2400,0.35*v,0.02,'triangle',bus())
 };
+/* recorded acoustic kit: the Salamander Drumkit by Alexander Holm (CC BY-SA 3.0, archive.org/details/SalamanderDrumkit),
+   overhead-mic samples trimmed, faded and converted to mono MP3 in kit/salamander/. Per voice: velocity layers (soft to hard),
+   each a list of takes plus a gain that evens the layers out. Brushes, shaker, cajon and tambourine stay synthesized. */
+const KIT_BASE=(/\/versions\/\d/.test(location.pathname)?'../../':'')+'kit/salamander/';
+const SAMPLE_SPEC={"c":[[["c11","c12"],0.572],[["c21","c22"],0.654]],"h":[[["h11","h12","h13","h14"],0.679],[["h21","h22","h23","h24"],0.451]],"k":[[["k12","k13","k14"],1.147],[["k21","k22","k23"],1.177],[["k31","k32","k33"],1.329]],"l":[[["l21","l22"],0.928],[["l31","l32"],0.78]],"m":[[["m21","m22"],0.597],[["m31","m32"],0.56]],"n":[[["n11","n12","n13"],0.719]],"o":[[["o11","o12","o13"],0.567],[["o21","o22","o23"],0.431]],"r":[[["r11","r12","r13","r14"],0.82]],"s":[[["s11","s12","s13"],1.006],[["s21","s22","s23"],1.319],[["s31","s32","s33"],1.44],[["s41","s42","s43"],1.541]],"y":[[["y11","y12","y13"],0.662],[["y21","y22"],0.655]]};
+const kitBuf={},kitState={status:'idle',done:0,total:0},lastTake={};
+let sBus=null,openHat=null;
+function sampleBus(){if(!sBus){sBus=ac.createDynamicsCompressor();sBus.threshold.value=-14;sBus.knee.value=10;sBus.ratio.value=3;sBus.attack.value=0.003;sBus.release.value=0.15;sBus.connect(bus())}return sBus}
+function decode(ab){return new Promise((res,rej)=>{const p=ac.decodeAudioData(ab,res,rej);if(p&&p.catch)p.catch(rej)})}
+/* where the hit starts, so MP3 encoder padding doesn't make the drums late */
+function onsetOf(b){const d=b.getChannelData(0);let pk=0;for(let i=0;i<Math.min(d.length,b.sampleRate*0.2);i++)pk=Math.max(pk,Math.abs(d[i]));
+  for(let i=0;i<d.length;i++)if(Math.abs(d[i])>pk*0.1)return Math.max(0,i/b.sampleRate-0.002);return 0}
+function loadKit(){
+  if(drum.kit!=='acoustic'||kitState.status==='loading'||kitState.status==='ready'||!audio())return;
+  const jobs=[];Object.entries(SAMPLE_SPEC).forEach(([v,layers])=>layers.forEach((L,li)=>L[0].forEach((f,ti)=>jobs.push({v,li,ti,f}))));
+  kitState.status='loading';kitState.done=0;kitState.total=jobs.length;kitUI();
+  Promise.all(jobs.map(j=>fetch(KIT_BASE+j.f+'.mp3').then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}).then(decode).then(b=>{
+    const lay=(kitBuf[j.v]=kitBuf[j.v]||[]);(lay[j.li]=lay[j.li]||[])[j.ti]={b,off:onsetOf(b)};kitState.done++;kitUI()})))
+  .then(()=>{kitState.status='ready';kitUI()}).catch(()=>{kitState.status='error';kitUI()});
+}
+function playSample(k,t,v){
+  const layers=SAMPLE_SPEC[k],n=layers.length,pos=v<0.5?0:v<0.85?0.66:1,li=Math.round(pos*(n-1)),takes=kitBuf[k][li];
+  let ti=Math.floor(Math.random()*takes.length);if(takes.length>1&&ti===lastTake[k+li])ti=(ti+1)%takes.length;lastTake[k+li]=ti;
+  const tk=takes[ti],src=ac.createBufferSource(),g=ac.createGain();
+  g.gain.value=0.55*layers[li][1]*Math.pow(v,1.3)*(0.93+Math.random()*0.1);src.buffer=tk.b;src.connect(g);g.connect(sampleBus());src.start(t,tk.off);
+  if(k==='h'||k==='n'){if(openHat&&openHat.t<t){openHat.g.gain.setTargetAtTime(0,t,0.015);openHat=null}}
+  if(k==='o')openHat={g,t};
+}
+function hit(k,t,v){if(drum.kit==='acoustic'&&kitState.status==='ready'&&kitBuf[k])playSample(k,t,v);else if(KIT[k])KIT[k](t,v)}
+function kitUI(){const el=$('#kitStatus');if(!el)return;
+  el.textContent=drum.kit!=='acoustic'?'':kitState.status==='loading'?'Loading the recorded kit\u2026 '+Math.round(100*kitState.done/Math.max(1,kitState.total))+'%':kitState.status==='error'?'The recorded kit didn\u2019t load, so the synth kit is playing. Check your connection and pick it again.':kitState.status==='ready'?'Recorded kit ready':''}
 const KIT_NAMES={k:'Kick',s:'Snare',r:'Cross-stick',h:'Hi-hat',o:'Open hat',y:'Ride',c:'Crash',b:'Brushes',z:'Shaker',q:'Cajon bass',w:'Cajon slap',t:'Tambourine',m:'Tom',l:'Floor tom'};
 const VEL={X:1,x:0.72,o:0.35};
 /* one character per step: X accent, x normal, o ghost, . rest. A = main groove, B = second groove, F = fill bar */
@@ -951,19 +983,19 @@ const GROOVES=[
   {id:'shuffle',style:'Rock / blues',name:'Blues shuffle',sig:'4/4 shuffle',steps:12,beats:4,desc:'Triplet swing on the hat with a backbeat. Pairs with the 12-bar blues progression.',
     A:{k:'x.....x.....',s:'...X.....X..',h:'x.xx.xx.xx.x'},B:{k:'x..x..x..x..',s:'...X.....X..',y:'X.xX.xX.xX.x'},F:{k:'x...........',s:'...x.xx.xX.X',l:'......x.x...'}}
 ];
-const drum={groove:lsGet('wh.groove','two-beat'),next:null,phase:'idle',part:'A',step:0,bar:0,queue:null,crash:false,countIn:lsGet('wh.countIn',true),lastTap:0};
+const drum={groove:lsGet('wh.groove','two-beat'),kit:lsGet('wh.kit','acoustic'),next:null,phase:'idle',part:'A',step:0,bar:0,queue:null,crash:false,countIn:lsGet('wh.countIn',true),lastTap:0};
 if(!GROOVES.some(g=>g.id===drum.groove))drum.groove='two-beat';
 function G(){return GROOVES.find(g=>g.id===drum.groove)||GROOVES[0]}
 function stepsPerBeat(g){return g.steps/g.beats}
 function drumSchedule(){
   while(metro.next<ac.currentTime+0.12){
     const g=G(), t=metro.next, per=stepsPerBeat(g), st=drum.step;
-    if(drum.phase==='count'){if(st%per===0)KIT.n(t,st===0?1:0.75)}
-    else if(drum.phase==='end'){if(st===0){KIT.c(t,1);KIT.k(t,1)}}
+    if(drum.phase==='count'){if(st%per===0)hit('n',t,st===0?1:0.75)}
+    else if(drum.phase==='end'){if(st===0){hit('c',t,1);hit('k',t,1)}}
     else if(drum.phase!=='done'){
       const pat=drum.phase==='fill'?(g.F||g.A):(g[drum.part]||g.A);
-      if(st===0&&drum.crash){KIT.c(t,0.9);drum.crash=false}
-      for(const k in pat){const v=VEL[pat[k][st]];if(v&&KIT[k])KIT[k](t,v)}
+      if(st===0&&drum.crash){hit('c',t,0.9);drum.crash=false}
+      for(const k in pat){const v=VEL[pat[k][st]];if(v)hit(k,t,v)}
     }
     if(st%per===0){const b=st/per,delay=Math.max(0,(t-ac.currentTime)*1000);setTimeout(()=>{if(!metro.on)return;document.querySelectorAll('[data-beat]').forEach(el=>el.classList.toggle('on',+el.dataset.beat===b))},delay)}
     metro.next+=60/metro.bpm/per;
@@ -1044,8 +1076,10 @@ function renderDrums(){
         </div>
         <div class="row" style="gap:16px">
           <label class="lbl dchk"><input type="checkbox" id="dCount" ${drum.countIn?'checked':''}> One-bar count-in</label>
+          <label class="lbl">Kit <select id="dKit"><option value="acoustic" ${drum.kit==='acoustic'?'selected':''}>Recorded acoustic kit</option><option value="synth" ${drum.kit==='synth'?'selected':''}>Synth kit</option></select></label>
           <label class="lbl dvol">Drum volume <input type="range" id="dVol" min="0" max="100" value="${Math.round(metro.drumVol*100)}"></label>
         </div>
+        <p class="muted" id="kitStatus" style="font-size:13px" aria-live="polite"></p>
         ${patternGrid(g.A,g,'Groove A')}${patternGrid(g.B||g.A,g,'Groove B')}
       </div>
     </div>
@@ -1056,6 +1090,7 @@ function renderDrums(){
     <div class="panel">
       <h3>Hands-free</h3>
       <p class="muted" style="font-size:14px;margin-top:6px;max-width:70ch">A Bluetooth page-turner foot pedal works as a foot switch. Page Down, Right arrow (or Down arrow on this tab) works the pedal, and Page Up or Left arrow stops the drums. On this tab the space bar works the pedal too. The same drums are available on any exercise: switch the metronome from Click to Drums on the Practice tab, and each exercise remembers its groove.</p>
+      <p class="muted" style="font-size:13px;margin-top:10px;max-width:70ch">The recorded kit is the <a href="https://archive.org/details/SalamanderDrumkit" target="_blank" rel="noopener">Salamander Drumkit</a> by Alexander Holm, used under <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a> (trimmed and converted to MP3). Kick, snare, cross-stick, hi-hats, ride, crash and toms are recorded; brushes, shaker, cajon and tambourine are still synthesized.</p>
     </div>
   </div>`;
   $('#pedalBtn').onclick=pedal;
@@ -1066,6 +1101,8 @@ function renderDrums(){
   $('#dBpmDn').onclick=()=>setB(metro.bpm-2);$('#dBpmUp').onclick=()=>setB(metro.bpm+2);$('#dBpm').onchange=ev=>setB(ev.target.value);
   $('#dTap').onclick=()=>{const now=performance.now();if(tapTimes.length&&now-tapTimes[tapTimes.length-1]>2000)tapTimes.length=0;tapTimes.push(now);if(tapTimes.length>5)tapTimes.shift();
     if(tapTimes.length>=2){const iv=(tapTimes[tapTimes.length-1]-tapTimes[0])/(tapTimes.length-1);setB(60000/iv)}};
+  $('#dKit').onchange=ev=>{drum.kit=ev.target.value;lsSet('wh.kit',drum.kit);loadKit();kitUI()};
+  loadKit();kitUI();
   $('#dCount').onchange=ev=>{drum.countIn=ev.target.checked;lsSet('wh.countIn',drum.countIn)};
   $('#dVol').oninput=ev=>{metro.drumVol=(+ev.target.value)/100;lsSet('wh.drumVol',metro.drumVol);if(drumBus)drumBus.gain.value=metro.drumVol};
   el.querySelectorAll('[data-groove]').forEach(bt=>bt.onclick=()=>{setGroove(bt.dataset.groove);if(!drumsOn())renderDrums();else el.querySelectorAll('[data-groove]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.groove===bt.dataset.groove))});
@@ -1532,7 +1569,7 @@ function renderProgress(){
     </div>`;
 }
 /* ---------- backup: one JSON file with everything needed to restore the tool ---------- */
-const PREF_KEYS=['wh.accents','wh.sound','wh.beatSounds','wh.groove','wh.drumVol','wh.countIn'];
+const PREF_KEYS=['wh.accents','wh.sound','wh.beatSounds','wh.groove','wh.drumVol','wh.countIn','wh.kit'];
 function backupData(){const prefs={};PREF_KEYS.forEach(k=>{const v=lsGet(k,undefined);if(v!==undefined)prefs[k]=v});
   return {app:'woodshed-hour',version:1,appVersion:APP_VERSION,exported:new Date().toISOString(),routine:state.routine,sessions:state.sessions,prefs}}
 async function exportBackup(){
@@ -1577,7 +1614,7 @@ function applyBackup(d){
   metro.acc=lsGet('wh.accents',{});metro.beatSnd=lsGet('wh.beatSounds',{});
   const snd=lsGet('wh.sound','click');if(SOUNDS[snd]&&snd!=='rest')metro.sound=snd;
   metro.drumVol=lsGet('wh.drumVol',0.8);if(drumBus)drumBus.gain.value=metro.drumVol;
-  drum.countIn=lsGet('wh.countIn',true);const gr=lsGet('wh.groove',drum.groove);if(GROOVES.some(g=>g.id===gr))drum.groove=gr;
+  drum.kit=lsGet('wh.kit','acoustic');drum.countIn=lsGet('wh.countIn',true);const gr=lsGet('wh.groove',drum.groove);if(GROOVES.some(g=>g.id===gr))drum.groove=gr;
   pendingBackup=null;syncMetroToBlock();render();toast('Backup restored');
 }
 $('#v-progress').addEventListener('change',ev=>{if(ev.target.id==='bkFile'){readBackup(ev.target.files[0]);ev.target.value=''}});
