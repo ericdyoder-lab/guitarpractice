@@ -2,6 +2,9 @@
 
 Versions follow `MAJOR.MINOR.PATCH` (see VERSIONING.md). Each release is committed as `vX.Y.Z: …` and archived at `versions/X.Y.Z/`.
 
+## 1.3.0 (2026-12-06)
+- Scale diagrams: the major scale and major pentatonic now use Justin Guitar's five patterns, numbered by CAGED shape: Pattern 1 = E shape (root on the 6th string, 2nd finger), 2 = D, 3 = C, 4 = A, 5 = G. Other scales keep their positions.
+
 ## 1.2.0 (2026-12-06)
 - Scale diagrams: the Position menu now lists conventional positions. Pentatonic and blues use the five boxes (two notes per string, plus the blue note); major, minor, Mixolydian and Dorian use the seven three-notes-per-string positions. Position 1 starts on the root on the low E string, and each menu entry shows its starting degree and fret range.
 

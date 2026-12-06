@@ -1,6 +1,6 @@
 /* Woodshed Hour service worker: keeps the app working offline.
    build.py sets CACHE to the release version, so each release gets a fresh cache. */
-const CACHE = 'woodshed-1.2.0';
+const CACHE = 'woodshed-1.3.0';
 const SHELL = ['./', './index.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
