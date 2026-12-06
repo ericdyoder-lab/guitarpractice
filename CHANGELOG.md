@@ -2,6 +2,10 @@
 
 Versions follow `MAJOR.MINOR.PATCH` (see VERSIONING.md). Each release is committed as `vX.Y.Z: …` and archived at `versions/X.Y.Z/`.
 
+## 1.6.0 (2026-12-06)
+- Scale diagrams, Mixolydian and Dorian: now use the same five patterns as the rest. Mixolydian follows the major patterns (Pattern 1 = E shape, root under the 2nd finger) with the ♭7 in place of the 7; Dorian follows the natural minor patterns (Pattern 1 = E shape, the classic box) with the 6 in place of the ♭6. Both get an open position.
+- Scale diagrams: a separate 3-notes-per-string option for major, natural minor, Mixolydian and Dorian. The seven positions are listed after the patterns in the Pattern menu.
+
 ## 1.5.0 (2026-12-06)
 - Scale diagrams, natural minor: five patterns that match the minor pentatonic (Pattern 1 = E shape, the classic box; 2 = D, 3 = C, 4 = A, 5 = G), each with the 2 and ♭6 filled in, plus an open position. Each is the relative major's 17-note pattern in the same place on the neck.
 

@@ -518,7 +518,7 @@ footer.status .ver{margin-left:auto;white-space:nowrap}
 <script>
 (function(){
 /* release version: bump with every change (see VERSIONING.md); shown in the footer and saved in backups */
-const APP_VERSION='1.5.0', APP_RELEASED='2026-12-06';
+const APP_VERSION='1.6.0', APP_RELEASED='2026-12-06';
 const CATS = {
   warmup:{label:'Warm-up', v:'--c-warmup'},
   rhythm:{label:'Rhythm & time', v:'--c-rhythm'},
@@ -1701,8 +1701,8 @@ function toolCircle(st){
       <div class="row"><button class="btn small" data-goscale="${keyName}|${st.minor?'minor':'major'}">See this scale on the neck</button><button class="btn small ghost" data-setpath="circle.minor" data-val="${st.minor?'0':'1'}">Show ${st.minor?'major':'minor'} key</button></div>
     </div></div>`;
 }
-/* conventional positions: pentatonic & blues = the five 2-notes-per-string boxes; 7-note scales = seven 3-notes-per-string positions.
-   Position n starts on the nth scale note on the low E string (Position 1 = the root). */
+/* scale positions: major, natural minor, Mixolydian and Dorian = open position + Justin Guitar's five patterns, then seven
+   3-notes-per-string positions; pentatonic & blues = the five 2-notes-per-string boxes. */
 const LOW_MIDI=[40,45,50,55,59,64]; // low E to high e
 /* Justin Guitar's numbering for the major scale and major pentatonic: Pattern 1 = E shape, 2 = D, 3 = C, 4 = A, 5 = G */
 const JG_PATTERNS=['E','D','C','A','G'];
@@ -1715,11 +1715,22 @@ const JG_MAJOR=[
   {shape:'A',str:1,off:[[-2,0,2],[-1,0,2],[-1,0,2],[-1,1,2],[0,2,3],[0,2]]},
   {shape:'G',str:0,off:[[-3,-1,0],[-3,-1,0],[-3,-1],[-4,-3,-1],[-3,-2,0],[-3,-1,0]]}
 ];
+/* open position: frets 0–4, stopping each string below the next string's open note so nothing is played twice */
+function openPosition(root,type){
+  const rp=pcOf(root),pcs=new Set(SCALES[type].iv.map(i=>(rp+i)%12)),open=new Set();
+  for(let st=0;st<6;st++)for(let f=0;f<=4;f++){if(st<5&&LOW_MIDI[st]+f>=LOW_MIDI[st+1])break;if(pcs.has((LOW_MIDI[st]+f)%12))open.add((5-st)+':'+f)}
+  return {n:'open',lo:0,hi:Math.max(0,...[...open].map(k=>+k.split(':')[1])),keys:open};
+}
+/* move one scale degree by a fret in every note of a pattern (major 7 -> b7 for Mixolydian, b6 -> 6 for Dorian) */
+function alterDegree(p,root,fromIv,toIv){
+  const from=(pcOf(root)+fromIv)%12,d=toIv-fromIv;
+  let ks=[...p.keys].map(k=>{const [s,f]=k.split(':').map(Number);return (OPEN[s].pc+f)%12===from?[s,f+d]:[s,f]});
+  if(ks.some(x=>x[1]<0))ks=ks.map(([s,f])=>[s,f+12]);
+  const fr=ks.map(x=>x[1]);return {...p,lo:Math.min(...fr),hi:Math.max(...fr),keys:new Set(ks.map(([s,f])=>s+':'+f))};
+}
 function majorPatterns(root){
-  const rp=pcOf(root),pcs=new Set(SCALES.major.iv.map(i=>(rp+i)%12));
-  // open position: frets 0–4, stopping each string below the next string's open note so nothing is played twice
-  const open=new Set();for(let st=0;st<6;st++)for(let f=0;f<=4;f++){if(st<5&&LOW_MIDI[st]+f>=LOW_MIDI[st+1])break;if(pcs.has((LOW_MIDI[st]+f)%12))open.add((5-st)+':'+f)}
-  const out=[{n:'open',label:'Open position',lo:0,hi:Math.max(...[...open].map(k=>+k.split(':')[1])),keys:open}];
+  const rp=pcOf(root);
+  const out=[openPosition(root,'major')];
   JG_MAJOR.forEach((pt,k)=>{let r=((rp-LOW_MIDI[pt.str])%12+12)%12;const min=Math.min(...pt.off.flat());if(r+min<0)r+=12;
     const keys=new Set(),fr=[];pt.off.forEach((offs,st)=>offs.forEach(o=>{keys.add((5-st)+':'+(r+o));fr.push(r+o)}));
     out.push({n:k+1,shape:pt.shape,lo:Math.min(...fr),hi:Math.max(...fr),keys})});
@@ -1731,10 +1742,9 @@ function minorPatterns(root){
   const rel=['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'][(pcOf(root)+3)%12],maj=majorPatterns(rel);
   return [maj[0]].concat([5,1,2,3,4].map((m,k)=>({...maj[m],n:k+1,shape:JG_PATTERNS[k]})));
 }
-function scalePositions(root,type){
-  if(type==='major')return majorPatterns(root);
-  if(type==='minor')return minorPatterns(root);
-  const sc=SCALES[type],core=type==='blues'?SCALES.minpent:sc,per=core.iv.length===5?2:3,rp=pcOf(root);
+/* two- or three-notes-per-string positions: position n starts on the nth scale note on the low E string */
+function stringPositions(root,type,per,tag){
+  const sc=SCALES[type],core=type==='blues'?SCALES.minpent:sc,rp=pcOf(root);
   const corePcs=new Set(core.iv.map(i=>(rp+i)%12)),allPcs=new Set(sc.iv.map(i=>(rp+i)%12));
   return core.iv.map((iv,k)=>{
     const startPc=(rp+iv)%12;let p0=40+((startPc-4)%12+12)%12;
@@ -1742,8 +1752,18 @@ function scalePositions(root,type){
     let notes=build(p0);if(notes.some(x=>x.f<0))notes=build(p0+12);
     const lo=Math.min(...notes.map(x=>x.f)),hi=Math.max(...notes.map(x=>x.f));
     if(type==='blues'){for(let st=0;st<6;st++)for(let f=lo;f<=hi;f++){const pc=(LOW_MIDI[st]+f)%12;if(allPcs.has(pc)&&!corePcs.has(pc))notes.push({st,f})}}
-    return {n:k+1,startDeg:core.deg[k],shape:['majpent','minpent','blues'].includes(type)?JG_PATTERNS[k]:null,lo,hi,keys:new Set(notes.map(x=>(5-x.st)+':'+x.f))};
+    return {n:(tag||'')+(k+1),k:k+1,startDeg:core.deg[k],nps:per===3,shape:per===2?JG_PATTERNS[k]:null,lo,hi,keys:new Set(notes.map(x=>(5-x.st)+':'+x.f))};
   });
+}
+const SEVEN=['major','minor','mixo','dorian'];
+function scalePositions(root,type){
+  let main;
+  if(type==='major')main=majorPatterns(root);
+  else if(type==='minor')main=minorPatterns(root);
+  else if(type==='mixo')main=[openPosition(root,'mixo')].concat(majorPatterns(root).slice(1).map(p=>alterDegree(p,root,11,10)));
+  else if(type==='dorian')main=[openPosition(root,'dorian')].concat(minorPatterns(root).slice(1).map(p=>alterDegree(p,root,8,9)));
+  else return stringPositions(root,type,2);
+  return main.concat(stringPositions(root,type,3,'3n'));
 }
 function toolScale(st){
   if(!SCALES[st.type])st.type='major';
@@ -1755,10 +1775,18 @@ function toolScale(st){
   for(let s=0;s<6;s++)for(let f=0;f<=frets;f++){const n=byPc[(OPEN[s].pc+f)%12];if(!n)continue;
     const inPos=!pos||pos.keys.has(s+':'+f);
     marks.push({s,f,label:st.labels==='notes'?n.name:st.labels==='degrees'?n.deg:'',cls:(n.deg==='1'?'root ':'')+(inPos?'':'dim'),title:`${n.name} (${n.deg}), ${OPEN[s].n} string, fret ${f}`})}
-  const caged=['major','minor','majpent','minpent','blues'].includes(st.type),five=positions.length===5;
-  const posOpts=[['all','Whole neck']].concat(positions.map(q=>[String(q.n),q.n==='open'?'Open position (frets 0–'+q.hi+')':q.shape?'Pattern '+q.n+' · '+q.shape+' shape (frets '+q.lo+'–'+q.hi+')':'Position '+q.n+' · starts on '+q.startDeg+' (frets '+q.lo+'–'+q.hi+')']));
-  const posNote=st.type==='minor'?"Patterns match the minor pentatonic: 1 = E shape (the classic box, root on the 6th string under the 1st finger), 2 = D, 3 = C, 4 = A, 5 = G, each with the 2 and \u266d6 filled in, plus the open position (frets 0\u20134). Each is the relative major's pattern in the same place on the neck":(st.type==='minpent'||st.type==='blues')?"Patterns follow Justin Guitar's minor pentatonic numbering by CAGED shape: 1 = E shape (the classic box, root on the 6th string under the 1st finger), 2 = D, 3 = C, 4 = A, 5 = G"+(st.type==='blues'?', with the blue note (\u266d5) added inside each box':'')+'. Each is placed as low on the neck as it fits':st.type==='major'?"Patterns are Justin Guitar's five major scale patterns, 17 notes each: 1 = E shape (root on the 6th string, 2nd finger), 2 = D, 3 = C, 4 = A, 5 = G, plus the open position (frets 0\u20134). Each pattern is placed as low on the neck as it fits":caged?"Patterns follow Justin Guitar's numbering by CAGED shape: 1 = E shape (root on the 6th string under the 2nd finger), 2 = D, 3 = C, 4 = A, 5 = G. Each is placed as low on the neck as it fits":five?'Positions are the five pentatonic boxes, two notes per string'+(st.type==='blues'?' plus the blue note':'')+'. Position 1 starts on the root on the low E string; each position after it starts on the next scale note up that string':'Positions are the seven three-notes-per-string patterns. Position 1 starts on the root on the low E string; each position after it starts on the next scale note up that string';
-  return `<div class="tctrl">${sel('scale.root',rootOpts,st.root,'Root')}${sel('scale.type',Object.keys(SCALES).map(k=>[k,SCALES[k].name]),st.type,'Scale')}${sel('scale.labels',[['notes','Note names'],['degrees','Scale degrees'],['none','Dots only']],st.labels,'Labels')}${sel('scale.pos',posOpts,st.pos,caged?'Pattern':'Position')}</div>
+  const seven=SEVEN.includes(st.type);
+  const posOpts=[['all','Whole neck']].concat(positions.map(q=>[String(q.n),q.n==='open'?'Open position (frets 0\u2013'+q.hi+')':q.nps?'3 notes per string \u00b7 Position '+q.k+' \u00b7 starts on '+q.startDeg+' (frets '+q.lo+'\u2013'+q.hi+')':'Pattern '+q.n+' \u00b7 '+q.shape+' shape (frets '+q.lo+'\u2013'+q.hi+')']));
+  const NOTES={
+    major:"Patterns are Justin Guitar's five major scale patterns, 17 notes each: 1 = E shape (root on the 6th string, 2nd finger), 2 = D, 3 = C, 4 = A, 5 = G, plus the open position (frets 0\u20134)",
+    minor:"Patterns match the minor pentatonic: 1 = E shape (the classic box, root on the 6th string under the 1st finger), 2 = D, 3 = C, 4 = A, 5 = G, each with the 2 and \u266d6 filled in, plus the open position. Each is the relative major's pattern in the same place on the neck",
+    mixo:"Patterns are the major scale patterns (1 = E shape, root on the 6th string under the 2nd finger; 2 = D, 3 = C, 4 = A, 5 = G) with the 7 lowered a fret to \u266d7, plus the open position",
+    dorian:"Patterns are the natural minor patterns (1 = E shape, the classic box; 2 = D, 3 = C, 4 = A, 5 = G) with the \u266d6 raised a fret to 6, plus the open position",
+    majpent:"Patterns follow Justin Guitar's numbering by CAGED shape: 1 = E shape (root on the 6th string under the 2nd finger), 2 = D, 3 = C, 4 = A, 5 = G",
+    minpent:"Patterns follow Justin Guitar's minor pentatonic numbering by CAGED shape: 1 = E shape (the classic box, root on the 6th string under the 1st finger), 2 = D, 3 = C, 4 = A, 5 = G",
+    blues:"Patterns follow Justin Guitar's minor pentatonic numbering by CAGED shape: 1 = E shape (the classic box, root on the 6th string under the 1st finger), 2 = D, 3 = C, 4 = A, 5 = G, with the blue note (\u266d5) added inside each box"};
+  const posNote=NOTES[st.type]+'. Each is placed as low on the neck as it fits'+(seven?'. The seven 3-notes-per-string positions are at the end of the menu; Position 1 starts on the root on the low E string':'');
+  return `<div class="tctrl">${sel('scale.root',rootOpts,st.root,'Root')}${sel('scale.type',Object.keys(SCALES).map(k=>[k,SCALES[k].name]),st.type,'Scale')}${sel('scale.labels',[['notes','Note names'],['degrees','Scale degrees'],['none','Dots only']],st.labels,'Labels')}${sel('scale.pos',posOpts,st.pos,'Pattern')}</div>
     <div class="kchips">${notes.map(n=>`<span class="kchip static ${n.deg==='1'?'rt':''}"><small>${n.deg}</small>${esc(n.name)}</span>`).join('')}</div>
     <div class="fb-scroll">${fretboardSVG(marks,frets,pretty(st.root)+' '+SCALES[st.type].name+' scale'+(pos?', position '+pos.n:''))}</div>
     <p class="muted" style="font-size:13px">${posNote}. Roots are in bronze; tap any note to hear it.</p>`;
