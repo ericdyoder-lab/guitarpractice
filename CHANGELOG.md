@@ -2,6 +2,9 @@
 
 Versions follow `MAJOR.MINOR.PATCH` (see VERSIONING.md). Each release is committed as `vX.Y.Z: …` and archived at `versions/X.Y.Z/`.
 
+## 1.4.0 (2026-12-06)
+- Scale diagrams, major scale: Justin Guitar's five major scale patterns copied note-for-note from his course (17 notes each; Pattern 1 = E shape, 2 = D, 3 = C, 4 = A, 5 = G), plus an Open position. Pattern 4 now includes the two notes the earlier version left out. Major pentatonic patterns are unchanged.
+
 ## 1.3.0 (2026-12-06)
 - Scale diagrams: the major scale and major pentatonic now use Justin Guitar's five patterns, numbered by CAGED shape: Pattern 1 = E shape (root on the 6th string, 2nd finger), 2 = D, 3 = C, 4 = A, 5 = G. Other scales keep their positions.
 
