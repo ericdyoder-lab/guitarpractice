@@ -1,6 +1,6 @@
 /* Woodshed Hour service worker: keeps the app working offline.
    Bump CACHE when the app files change so phones pick up the new version. */
-const CACHE = 'woodshed-v1';
+const CACHE = 'woodshed-v2';
 const SHELL = ['./', './index.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 

@@ -47,6 +47,12 @@ header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:spac
 nav.tabs{display:flex;gap:4px;background:var(--sunk);padding:4px;border-radius:999px;flex-wrap:wrap}
 nav.tabs button{border:0;background:transparent;padding:7px 14px;border-radius:999px;font-weight:500;color:var(--muted)}
 nav.tabs button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+@media (max-width:560px){
+  header.top nav.tabs{flex-wrap:nowrap;width:100%;justify-content:space-between;overflow-x:auto}
+  nav.tabs button{padding:7px 9px;font-size:14px;white-space:nowrap}
+  .timer{font-size:56px}
+  .timer small{display:block;margin:8px 0 0;font-size:14px}
+}
 
 /* the neck: the hour drawn as a fretboard, one fret per 5 minutes */
 .neck-wrap{margin-bottom:20px}

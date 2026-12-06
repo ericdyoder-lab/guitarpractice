@@ -3,6 +3,7 @@
 All of this was built in conversation with Claude, starting November 2026.
 
 ## 2026-12-06
+- Phone layout: tabs on one line, timer caption on its own line.
 - Standalone web app: home-screen install, offline support, app icon; GitHub repository and GitHub Pages hosting.
 - Backup: download everything as one file and restore it on any device or copy.
 - Screen stays awake while practising; iPhone silent switch no longer mutes the click (newer iOS).
