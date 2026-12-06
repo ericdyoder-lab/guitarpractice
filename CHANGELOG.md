@@ -2,6 +2,9 @@
 
 Versions follow `MAJOR.MINOR.PATCH` (see VERSIONING.md). Each release is committed as `vX.Y.Z: …` and archived at `versions/X.Y.Z/`.
 
+## 1.5.0 (2026-12-06)
+- Scale diagrams, natural minor: five patterns that match the minor pentatonic (Pattern 1 = E shape, the classic box; 2 = D, 3 = C, 4 = A, 5 = G), each with the 2 and ♭6 filled in, plus an open position. Each is the relative major's 17-note pattern in the same place on the neck.
+
 ## 1.4.1 (2026-12-06)
 - Scale diagrams: minor pentatonic and blues now use Justin Guitar's pattern names by CAGED shape (Pattern 1 = E shape, the classic box with the root under the 1st finger; 2 = D, 3 = C, 4 = A, 5 = G). The shapes themselves were already in this order.
 
