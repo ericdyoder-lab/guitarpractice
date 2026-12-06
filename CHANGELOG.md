@@ -1,0 +1,33 @@
+# Change log
+
+All of this was built in conversation with Claude, starting November 2026.
+
+## 2026-12-06
+- Standalone web app: home-screen install, offline support, app icon; GitHub repository and GitHub Pages hosting.
+- Backup: download everything as one file and restore it on any device or copy.
+- Screen stays awake while practising; iPhone silent switch no longer mutes the click (newer iOS).
+- Drum pedal: Click/Drums switch on the metronome and a new Drums tab (pedal, fills, endings, tap tempo, count-in, volume, groove grid). 11 grooves across bluegrass/country, folk/campfire and rock/blues.
+- A matching groove for every repertoire song (loads automatically), including Travis-pick folk for Don't Think Twice.
+- Guitar At Work strumming drills: eighths to sixteenths, moving accent; both join the strumming-drill rotation and Rhythm day.
+- Campfire song: Imagine (John Lennon).
+
+## 2026-12-05
+- Daily rhythm block: campfire songs plus ten standard folk/rock/bluegrass/country progressions, one current pick that stays until changed, Next button (also added to drill and song dropdowns).
+- Campfire songs section in the Library; adding a song makes it the daily rhythm activity.
+
+## 2026-11-29
+- Metronome accents (tap beats), percussive sounds (wood block, hi-hat, shaker, rim, cowbell, djembe), per-beat sounds including rests.
+- Each exercise remembers its metronome settings.
+- Running time tally per block, auto-tick and green numerals when the plan is met, Total row.
+- Daily fretboard notes drill (one string and one two-string set per day), then combined with Major Scale Maestro.
+
+## 2026-11-28
+- Justin Guitar Strumming Dynamics drills and a rebuilt Rhythm day; Strumming Machine link on rhythm exercises.
+- Lesson links for songs (Friend of the Devil).
+- Timer counts up after zero; sessions log actual time; continue a finished block; reopen a saved session.
+- Progress calendar laid out Sunday–Saturday.
+- Midnight autosave; fix for routine block ids changing on reload.
+
+## 2026-11-27
+- First version: Practice, Plan, Library and Progress; block timer, metronome, exercise library, templates, streaks, tempo history.
+- Repertoire with automatic rotation, fingerstyle focus, "learning now" tune (Bill Cheatham).
