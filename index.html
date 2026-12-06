@@ -518,7 +518,7 @@ footer.status .ver{margin-left:auto;white-space:nowrap}
 <script>
 (function(){
 /* release version: bump with every change (see VERSIONING.md); shown in the footer and saved in backups */
-const APP_VERSION='1.1.0', APP_RELEASED='2026-12-06';
+const APP_VERSION='1.2.0', APP_RELEASED='2026-12-06';
 const CATS = {
   warmup:{label:'Warm-up', v:'--c-warmup'},
   rhythm:{label:'Rhythm & time', v:'--c-rhythm'},
@@ -1668,7 +1668,7 @@ const TOOL_LIST=[
   {id:'keys',name:'Key chart',desc:'The chords in every key, with Roman numerals and Nashville numbers.'},
   {id:'capo',name:'Capo & transpose',desc:'Find the capo fret for the shapes you want to play, and move a chord chart to another key.'}
 ];
-const TOOLS_DEFAULT={cur:'circle',circle:{key:'G',minor:false},scale:{root:'G',type:'major',labels:'notes',win:'all'},caged:{root:'C',shape:'C'},keys:{minor:false,sel:'G'},capo:{song:'A',shape:'G',chords:'G D Em C',shift:2}};
+const TOOLS_DEFAULT={cur:'circle',circle:{key:'G',minor:false},scale:{root:'G',type:'major',labels:'notes',pos:'all'},caged:{root:'C',shape:'C'},keys:{minor:false,sel:'G'},capo:{song:'A',shape:'G',chords:'G D Em C',shift:2}};
 const tools=(()=>{const saved=lsGet('wh.tools',{})||{},t={cur:saved.cur||TOOLS_DEFAULT.cur};Object.keys(TOOLS_DEFAULT).forEach(k=>{if(k!=='cur')t[k]={...TOOLS_DEFAULT[k],...(saved[k]||{})}});return t})();
 const APP_URL='https://ericdyoder-lab.github.io/guitarpractice/';
 const POP=(()=>{try{const q=new URLSearchParams(location.search),id=q.get('tool');if(!TOOL_LIST.some(x=>x.id===id))return null;const s=JSON.parse(q.get('s')||'{}');if(s&&typeof s==='object')tools[id]={...tools[id],...s};tools.cur=id;return id}catch(e){return null}})();
@@ -1701,18 +1701,37 @@ function toolCircle(st){
       <div class="row"><button class="btn small" data-goscale="${keyName}|${st.minor?'minor':'major'}">See this scale on the neck</button><button class="btn small ghost" data-setpath="circle.minor" data-val="${st.minor?'0':'1'}">Show ${st.minor?'major':'minor'} key</button></div>
     </div></div>`;
 }
+/* conventional positions: pentatonic & blues = the five 2-notes-per-string boxes; 7-note scales = seven 3-notes-per-string positions.
+   Position n starts on the nth scale note on the low E string (Position 1 = the root). */
+const LOW_MIDI=[40,45,50,55,59,64]; // low E to high e
+function scalePositions(root,type){
+  const sc=SCALES[type],core=type==='blues'?SCALES.minpent:sc,per=core.iv.length===5?2:3,rp=pcOf(root);
+  const corePcs=new Set(core.iv.map(i=>(rp+i)%12)),allPcs=new Set(sc.iv.map(i=>(rp+i)%12));
+  return core.iv.map((iv,k)=>{
+    const startPc=(rp+iv)%12;let p0=40+((startPc-4)%12+12)%12;
+    const build=p=>{const out=[];let cur=p;for(let st=0;st<6;st++){for(let n=0;n<per;n++){while(!corePcs.has(((cur%12)+12)%12))cur++;out.push({st,f:cur-LOW_MIDI[st]});cur++}}return out};
+    let notes=build(p0);if(notes.some(x=>x.f<0))notes=build(p0+12);
+    const lo=Math.min(...notes.map(x=>x.f)),hi=Math.max(...notes.map(x=>x.f));
+    if(type==='blues'){for(let st=0;st<6;st++)for(let f=lo;f<=hi;f++){const pc=(LOW_MIDI[st]+f)%12;if(allPcs.has(pc)&&!corePcs.has(pc))notes.push({st,f})}}
+    return {n:k+1,startDeg:core.deg[k],lo,hi,keys:new Set(notes.map(x=>(5-x.st)+':'+x.f))};
+  });
+}
 function toolScale(st){
   if(!SCALES[st.type])st.type='major';
   const notes=scaleNotes(st.root,st.type),byPc={};notes.forEach(n=>byPc[n.pc]=n);
-  const win=st.win==='all'?null:+st.win,marks=[];
-  for(let s=0;s<6;s++)for(let f=0;f<=15;f++){const n=byPc[(OPEN[s].pc+f)%12];if(!n)continue;
-    const inWin=win==null||(f>=win&&f<=win+4);
-    marks.push({s,f,label:st.labels==='notes'?n.name:st.labels==='degrees'?n.deg:'',cls:(n.deg==='1'?'root ':'')+(inWin?'':'dim'),title:`${n.name} (${n.deg}), ${OPEN[s].n} string, fret ${f}`})}
-  const winOpts=[['all','Whole neck']].concat(Array.from({length:13},(_,k)=>[String(k),'Frets '+k+'–'+(k+4)]));
-  return `<div class="tctrl">${sel('scale.root',rootOpts,st.root,'Root')}${sel('scale.type',Object.keys(SCALES).map(k=>[k,SCALES[k].name]),st.type,'Scale')}${sel('scale.labels',[['notes','Note names'],['degrees','Scale degrees'],['none','Dots only']],st.labels,'Labels')}${sel('scale.win',winOpts,st.win,'Position')}</div>
+  const positions=scalePositions(st.root,st.type);
+  if(st.pos!=='all'&&!(+st.pos>=1&&+st.pos<=positions.length))st.pos='all';
+  const pos=st.pos==='all'?null:positions[+st.pos-1];
+  const frets=Math.max(15,pos?pos.hi:0),marks=[];
+  for(let s=0;s<6;s++)for(let f=0;f<=frets;f++){const n=byPc[(OPEN[s].pc+f)%12];if(!n)continue;
+    const inPos=!pos||pos.keys.has(s+':'+f);
+    marks.push({s,f,label:st.labels==='notes'?n.name:st.labels==='degrees'?n.deg:'',cls:(n.deg==='1'?'root ':'')+(inPos?'':'dim'),title:`${n.name} (${n.deg}), ${OPEN[s].n} string, fret ${f}`})}
+  const five=positions.length===5;
+  const posOpts=[['all','Whole neck']].concat(positions.map(q=>[String(q.n),'Position '+q.n+' · starts on '+q.startDeg+' (frets '+q.lo+'–'+q.hi+')']));
+  return `<div class="tctrl">${sel('scale.root',rootOpts,st.root,'Root')}${sel('scale.type',Object.keys(SCALES).map(k=>[k,SCALES[k].name]),st.type,'Scale')}${sel('scale.labels',[['notes','Note names'],['degrees','Scale degrees'],['none','Dots only']],st.labels,'Labels')}${sel('scale.pos',posOpts,st.pos,'Position')}</div>
     <div class="kchips">${notes.map(n=>`<span class="kchip static ${n.deg==='1'?'rt':''}"><small>${n.deg}</small>${esc(n.name)}</span>`).join('')}</div>
-    <div class="fb-scroll">${fretboardSVG(marks,15,pretty(st.root)+' '+SCALES[st.type].name+' scale')}</div>
-    <p class="muted" style="font-size:13px">Roots are in bronze. Tap any note to hear it.</p>`;
+    <div class="fb-scroll">${fretboardSVG(marks,frets,pretty(st.root)+' '+SCALES[st.type].name+' scale'+(pos?', position '+pos.n:''))}</div>
+    <p class="muted" style="font-size:13px">${five?'Positions are the five pentatonic boxes, two notes per string'+(st.type==='blues'?' plus the blue note':''):'Positions are the seven three-notes-per-string patterns'}. Position 1 starts on the root on the low E string; each position after it starts on the next scale note up that string. Roots are in bronze; tap any note to hear it.</p>`;
 }
 /* CAGED shapes: offsets from the root fret on the root string, low E to high e */
 const CAGED=[

@@ -120,7 +120,7 @@ Inspired by hardware drum pedals; original implementation.
 ## 12. Tools
 
 - **Circle of fifths**: outer ring major keys, inner ring relative minors; selecting a key highlights the six-chord wedge (the key, its neighbours and their relative minors) and shows its key signature, diatonic chords (I ii iii IV V vi vii°, or i ii° III iv v VI VII) and common progressions (I–IV–V, I–V–vi–IV, I–vi–IV–V, ii–V–I, vi–IV–I–V). Tapping a chord plays it.
-- **Scale diagrams**: major, natural minor, major/minor pentatonic, blues, Mixolydian, Dorian on any root; correctly spelled notes; labels as notes, degrees or none; a five-fret position window; frets 0–15; tap a note to hear it.
+- **Scale diagrams**: major, natural minor, major/minor pentatonic, blues, Mixolydian, Dorian on any root; correctly spelled notes; labels as notes, degrees or none; conventional positions (pentatonic/blues: five 2-notes-per-string boxes, blues adds the ♭5 inside each box; 7-note scales: seven 3-notes-per-string positions; Position n starts on the nth scale note on the low E string, placed as low on the neck as it fits); tap a note to hear it.
 - **CAGED chord shapes**: the C, A, G, E and D shapes of any major chord, ordered up the neck, as chord boxes and on a fretboard, with R/3/5 labels.
 - **Key chart**: all 12 major or minor keys in circle order with signatures and diatonic chords; Roman numerals and Nashville numbers.
 - **Capo & transpose**: capo fret for each open-chord shape family (C A G E D) in a song's key, and a chord-chart transposer (keeps chord qualities and slash chords; spells with sharps or flats to suit the new key).

@@ -2,6 +2,9 @@
 
 Versions follow `MAJOR.MINOR.PATCH` (see VERSIONING.md). Each release is committed as `vX.Y.Z: …` and archived at `versions/X.Y.Z/`.
 
+## 1.2.0 (2026-12-06)
+- Scale diagrams: the Position menu now lists conventional positions. Pentatonic and blues use the five boxes (two notes per string, plus the blue note); major, minor, Mixolydian and Dorian use the seven three-notes-per-string positions. Position 1 starts on the root on the low E string, and each menu entry shows its starting degree and fret range.
+
 ## 1.1.0 (2026-12-06)
 - New **Tools** tab: interactive circle of fifths (key signatures, chords in the key, common progressions, tap a chord to hear it), scale diagrams (7 scales, any root, note names or degrees, position filter, tap a note to hear it), CAGED chord shapes for any major chord, a key chart with Roman numerals and Nashville numbers, and a capo & transpose helper.
 - Every tool can pop out into its own window (it opens from the web app).
