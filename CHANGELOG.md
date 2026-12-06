@@ -2,6 +2,10 @@
 
 Versions follow `MAJOR.MINOR.PATCH` (see VERSIONING.md). Each release is committed as `vX.Y.Z: …` and archived at `versions/X.Y.Z/`.
 
+## 1.1.0 (2026-12-06)
+- New **Tools** tab: interactive circle of fifths (key signatures, chords in the key, common progressions, tap a chord to hear it), scale diagrams (7 scales, any root, note names or degrees, position filter, tap a note to hear it), CAGED chord shapes for any major chord, a key chart with Roman numerals and Nashville numbers, and a capo & transpose helper.
+- Every tool can pop out into its own window (it opens from the web app).
+
 ## 1.0.0 (2026-12-06)
 First numbered release; everything below is included.
 - Version number and release date shown in the footer of both the Claude version and the web app; backups record the version.

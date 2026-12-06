@@ -16,12 +16,13 @@ Aesthetic and taste: folk, acoustic, bluegrass/country and classic rock. Sparse 
 
 ## 2. Structure
 
-One self-contained HTML page (no build tools, no frameworks). Five tabs:
+One self-contained HTML page (no build tools, no frameworks). Six tabs:
 
 | Tab | Job |
 |---|---|
 | **Practice** | Today's hour as a setlist, the block being played (timer, metronome/drums, instructions), session logging |
 | **Drums** | Full drum-pedal controls and the groove browser |
+| **Tools** | Circle of fifths, scale diagrams, CAGED shapes, key chart, capo & transpose; each can pop out |
 | **Plan** | Edit the routine (blocks, minutes, order) and load templates |
 | **Library** | Every exercise as a card, campfire songs, repertoire, custom exercises |
 | **Progress** | Streak, minutes, calendar, time by focus, repertoire freshness, tempo history, practice log, backup |
@@ -116,7 +117,16 @@ Inspired by hardware drum pedals; original implementation.
 - **Drums tab**: big pedal button, phase and bar display, beat lights, Fill/End/Stop, tempo with tap tempo, count-in toggle, drum volume, step-grid view of grooves A and B, groove browser.
 - **Hands-free**: Page Down / Right arrow = pedal, Page Up / Left arrow = stop (Bluetooth page-turner foot switches send these); on the Drums tab also Down/Up arrows and Space.
 
-## 12. Data model
+## 12. Tools
+
+- **Circle of fifths**: outer ring major keys, inner ring relative minors; selecting a key highlights the six-chord wedge (the key, its neighbours and their relative minors) and shows its key signature, diatonic chords (I ii iii IV V vi vii°, or i ii° III iv v VI VII) and common progressions (I–IV–V, I–V–vi–IV, I–vi–IV–V, ii–V–I, vi–IV–I–V). Tapping a chord plays it.
+- **Scale diagrams**: major, natural minor, major/minor pentatonic, blues, Mixolydian, Dorian on any root; correctly spelled notes; labels as notes, degrees or none; a five-fret position window; frets 0–15; tap a note to hear it.
+- **CAGED chord shapes**: the C, A, G, E and D shapes of any major chord, ordered up the neck, as chord boxes and on a fretboard, with R/3/5 labels.
+- **Key chart**: all 12 major or minor keys in circle order with signatures and diatonic chords; Roman numerals and Nashville numbers.
+- **Capo & transpose**: capo fret for each open-chord shape family (C A G E D) in a song's key, and a chord-chart transposer (keeps chord qualities and slash chords; spells with sharps or flats to suit the new key).
+- **Pop-out**: each tool opens alone at `?tool=<id>&s=<settings>` on the web app (in the Claude version the link goes to the web app). Pop-out windows show only the tool. Tool settings are remembered per device (`wh.tools`).
+
+## 13. Data model
 
 ### Routine (one document)
 
@@ -159,10 +169,10 @@ For rotating blocks, `exId` records what was actually played (e.g. the drill id,
 
 `woodshed-hour-backup-YYYY-MM-DD.json`: `{app:'woodshed-hour', version:1, exported, routine, sessions, prefs}`. Restoring replaces the routine and adds/updates sessions by id.
 
-## 13. Phone behaviour
+## 14. Phone behaviour
 
 Screen wake lock while the timer or metronome runs; `navigator.audioSession.type = 'playback'` where supported so iPhone's silent switch does not mute the click; installable to the home screen (manifest, icons, offline service worker).
 
-## 14. Regenerating the tool
+## 15. Regenerating the tool
 
 Give an AI assistant this spec plus `src/woodshed-hour.html` and ask it to rebuild or port the page. To restore your data, open the rebuilt tool and use **Progress → Backup → Restore** with your latest backup file.
