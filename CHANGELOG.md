@@ -1,8 +1,18 @@
 # Change log
 
+Versions follow `MAJOR.MINOR.PATCH` (see VERSIONING.md). Each release is tagged `vX.Y.Z` on GitHub and archived at `versions/X.Y.Z/`.
+
+## 1.0.0 (2026-12-06)
+First numbered release; everything below is included.
+- Version number and release date shown in the footer of both the Claude version and the web app; backups record the version.
+- Release process, archived versions and rollback (VERSIONING.md).
+- Newer data fields survive when an older version opens your data.
+
+## Before 1.0.0
+
 All of this was built in conversation with Claude, starting November 2026.
 
-## 2026-12-06
+### 2026-12-06
 - Phone layout: tabs on one line, timer caption on its own line.
 - Standalone web app: home-screen install, offline support, app icon; GitHub repository and GitHub Pages hosting.
 - Backup: download everything as one file and restore it on any device or copy.
@@ -12,23 +22,23 @@ All of this was built in conversation with Claude, starting November 2026.
 - Guitar At Work strumming drills: eighths to sixteenths, moving accent; both join the strumming-drill rotation and Rhythm day.
 - Campfire song: Imagine (John Lennon).
 
-## 2026-12-05
+### 2026-12-05
 - Daily rhythm block: campfire songs plus ten standard folk/rock/bluegrass/country progressions, one current pick that stays until changed, Next button (also added to drill and song dropdowns).
 - Campfire songs section in the Library; adding a song makes it the daily rhythm activity.
 
-## 2026-11-29
+### 2026-11-29
 - Metronome accents (tap beats), percussive sounds (wood block, hi-hat, shaker, rim, cowbell, djembe), per-beat sounds including rests.
 - Each exercise remembers its metronome settings.
 - Running time tally per block, auto-tick and green numerals when the plan is met, Total row.
 - Daily fretboard notes drill (one string and one two-string set per day), then combined with Major Scale Maestro.
 
-## 2026-11-28
+### 2026-11-28
 - Justin Guitar Strumming Dynamics drills and a rebuilt Rhythm day; Strumming Machine link on rhythm exercises.
 - Lesson links for songs (Friend of the Devil).
 - Timer counts up after zero; sessions log actual time; continue a finished block; reopen a saved session.
 - Progress calendar laid out Sunday–Saturday.
 - Midnight autosave; fix for routine block ids changing on reload.
 
-## 2026-11-27
+### 2026-11-27
 - First version: Practice, Plan, Library and Progress; block timer, metronome, exercise library, templates, streaks, tempo history.
 - Repertoire with automatic rotation, fingerstyle focus, "learning now" tune (Bill Cheatham).

@@ -25,14 +25,13 @@ Your practice data is saved on the device you use. Nothing you log is stored in 
 | `build.py` | Wraps the source into `index.html` with the home-screen and offline extras |
 | `manifest.webmanifest`, `sw.js`, `icons/` | Home-screen install and offline support |
 | `SPEC.md` | Full description of features, data and design, enough to rebuild the tool |
-| `CHANGELOG.md` | What changed and when |
+| `CHANGELOG.md` | What changed in each version |
+| `VERSIONING.md` | Version numbers, the release process, and how to roll back |
+| `versions/` | Every release, still openable ([list](https://ericdyoder-lab.github.io/guitarpractice/versions/)) |
 
 ## Updating the app
 
-1. Edit `src/woodshed-hour.html`.
-2. Run `python3 build.py`.
-3. Change `CACHE` in `sw.js` (for example `woodshed-v2`) so phones pick up the new version.
-4. Commit and push. GitHub Pages updates within a minute or two.
+The footer shows which version is running. Changes are made in Claude first, then released here as a new numbered version; old versions stay available and any release can be rolled back. The full process is in [VERSIONING.md](VERSIONING.md).
 
 ## Rebuilding it elsewhere
 

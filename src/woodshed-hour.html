@@ -283,6 +283,8 @@ form.addsong input,form.addsong select{border:1px solid var(--line);background:v
 footer.status{margin-top:28px;font-size:12px;color:var(--muted);display:flex;gap:8px;align-items:center}
 footer.status i{width:8px;height:8px;border-radius:50%;background:var(--muted);display:inline-block}
 footer.status i.ok{background:var(--good)}
+footer.status{flex-wrap:wrap}
+footer.status .ver{margin-left:auto;white-space:nowrap}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:8px;font-size:14px;z-index:20;max-width:calc(100% - 32px)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -406,11 +408,13 @@ footer.status i.ok{background:var(--good)}
     <div class="stack" id="progress"></div>
   </section>
 
-  <footer class="status"><i id="statusDot"></i><span id="statusText">Saving in this browser</span></footer>
+  <footer class="status"><i id="statusDot"></i><span id="statusText">Saving in this browser</span><span class="ver mono" id="appVer"></span></footer>
 </div>
 
 <script>
 (function(){
+/* release version: bump with every change (see VERSIONING.md); shown in the footer and saved in backups */
+const APP_VERSION='1.0.0', APP_RELEASED='2026-12-06';
 const CATS = {
   warmup:{label:'Warm-up', v:'--c-warmup'},
   rhythm:{label:'Rhythm & time', v:'--c-rhythm'},
@@ -533,7 +537,8 @@ function normRoutine(r){
   r=r||{};
   // a routine saved before the repertoire existed that is still the original default gets the new default
   const oldDefault=!Array.isArray(r.songs)&&Array.isArray(r.blocks)&&r.blocks.map(b=>b.exId).join()==='w1,r4,r1,s1,m1,p1';
-  const out={blocks:Array.isArray(r.blocks)&&!oldDefault?r.blocks.map(b=>({...b,exId:b.exId==='r7'?'d4':b.exId})):presetBlocks(PRESETS[0]),
+  // start from everything saved so fields added by newer versions survive an older version
+  const out={...r,blocks:Array.isArray(r.blocks)&&!oldDefault?r.blocks.map(b=>({...b,exId:b.exId==='r7'?'d4':b.exId})):presetBlocks(PRESETS[0]),
     custom:Array.isArray(r.custom)?r.custom.map(c=>({...c})):[],
     songs:Array.isArray(r.songs)?r.songs.map(s=>{const seed=SEED_SONGS.find(x=>x.id===s.id);if(Array.isArray(s.links))return {...s,links:s.links.slice()};const l=[];if(s.url)l.push(s.url);if(seed&&seed.links)seed.links.forEach(u=>{if(!l.includes(u))l.push(u)});const o={...s,links:l};delete o.url;return o}):SEED_SONGS.map(s=>({...s})),
     learning:r.learning!==undefined?r.learning:'bill-cheatham',
@@ -1425,7 +1430,7 @@ function renderProgress(){
 /* ---------- backup: one JSON file with everything needed to restore the tool ---------- */
 const PREF_KEYS=['wh.accents','wh.sound','wh.beatSounds','wh.groove','wh.drumVol','wh.countIn'];
 function backupData(){const prefs={};PREF_KEYS.forEach(k=>{const v=lsGet(k,undefined);if(v!==undefined)prefs[k]=v});
-  return {app:'woodshed-hour',version:1,exported:new Date().toISOString(),routine:state.routine,sessions:state.sessions,prefs}}
+  return {app:'woodshed-hour',version:1,appVersion:APP_VERSION,exported:new Date().toISOString(),routine:state.routine,sessions:state.sessions,prefs}}
 async function exportBackup(){
   const msg=$('#bkMsg'), name='woodshed-hour-backup-'+dayStr()+'.json', json=JSON.stringify(backupData(),null,1);
   if(window.claude&&typeof window.claude.use==='function'){
@@ -1540,6 +1545,7 @@ setInterval(()=>{
   saveRun(); render();
   if(s) toast('Yesterday\'s practice was saved automatically · '+s.minutes+' min');
 },20000);
+$('#appVer').textContent='Version '+APP_VERSION+' · '+APP_RELEASED;
 store.init().then(()=>{
   // a day left open when the page was closed is saved the next time it opens
   const saved=autoPending.map(autosaveDay).filter(Boolean); autoPending=[];

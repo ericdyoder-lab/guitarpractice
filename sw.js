@@ -1,6 +1,6 @@
 /* Woodshed Hour service worker: keeps the app working offline.
-   Bump CACHE when the app files change so phones pick up the new version. */
-const CACHE = 'woodshed-v2';
+   build.py sets CACHE to the release version, so each release gets a fresh cache. */
+const CACHE = 'woodshed-1.0.0';
 const SHELL = ['./', './index.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
@@ -24,8 +24,8 @@ self.addEventListener('fetch', e => {
   // Network first for the page itself (so updates arrive), cache first for everything else.
   if (req.mode === 'navigate') {
     e.respondWith(fetch(req).then(res => {
-      const copy = res.clone(); caches.open(CACHE).then(c => c.put('./index.html', copy)); return res;
-    }).catch(() => caches.match('./index.html')));
+      const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); return res;
+    }).catch(() => caches.match(req).then(hit => hit || caches.match('./index.html'))));
     return;
   }
   e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => {
