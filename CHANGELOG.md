@@ -1,6 +1,6 @@
 # Change log
 
-Versions follow `MAJOR.MINOR.PATCH` (see VERSIONING.md). Each release is tagged `vX.Y.Z` on GitHub and archived at `versions/X.Y.Z/`.
+Versions follow `MAJOR.MINOR.PATCH` (see VERSIONING.md). Each release is committed as `vX.Y.Z: …` and archived at `versions/X.Y.Z/`.
 
 ## 1.0.0 (2026-12-06)
 First numbered release; everything below is included.

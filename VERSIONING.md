@@ -30,7 +30,7 @@ When MINOR goes up, PATCH resets to 0; when MAJOR goes up, both reset.
    - bumps `APP_VERSION` and `APP_RELEASED` in the source;
    - adds an entry at the top of `CHANGELOG.md`;
    - runs `python3 build.py`, which builds `index.html`, gives the offline cache the new version's name, and archives the release in `versions/X.Y.Z/`;
-   - commits with the message `vX.Y.Z: <summary>`, tags the commit `vX.Y.Z`, and pushes.
+   - commits with the message `vX.Y.Z: <summary>` and pushes.
 3. **The web app updates itself.** GitHub Pages publishes within a minute or two. Open the app with a connection (or pull down to reload) and check the footer shows the new version.
 
 If you said "hold", the change stays in Claude only. When you're happy with it, say "release it" and step 2 runs.
@@ -39,7 +39,7 @@ If you said "hold", the change stays in Claude only. When you're happy with it, 
 
 - **Try an old version first:** every release stays open at `https://ericdyoder-lab.github.io/guitarpractice/versions/` (one link per version). An orange banner marks it as archived. It shares your saved data with the current app, so **download a backup first**.
 - **Roll back for good:** tell Claude "roll back to 1.2.0". Claude restores that version's source as a **new** release (for example `1.4.1`, noted in the change log as a rollback of 1.4.0), republishes the Claude version and pushes the web app. Nothing is deleted, so you can always roll forward again.
-- **Without Claude:** on GitHub, open the tag (`Tags` → `v1.2.0`), copy its `src/woodshed-hour.html` into the current source, bump the version, run `build.py`, and push.
+- **Without Claude:** every release's complete page is in `versions/X.Y.Z/index.html`, and its source is in the commit named `vX.Y.Z: …` (GitHub → Commits). Copy that commit's `src/woodshed-hour.html` into the current source, bump the version, run `build.py`, and push.
 
 ## Your data across versions
 
