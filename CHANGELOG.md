@@ -2,6 +2,9 @@
 
 Versions follow `MAJOR.MINOR.PATCH` (see VERSIONING.md). Each release is committed as `vX.Y.Z: …` and archived at `versions/X.Y.Z/`.
 
+## 1.9.0 (2026-12-06)
+- Drums: an Imagine groove (Your repertoire). Verses: soft kick on 1 and 3, snare on 2 and 4, light hi-hat eighths. Groove B lifts the chorus with an extra kick and an open hat into each bar; the fill is a gentle tom roll. Imagine's daily rhythm activity now starts on these drums the first time it comes up.
+
 ## 1.8.0 (2026-12-06)
 - Drums, recorded kit: cajon bass and slap, brushes, shaker and tambourine are now real recordings too, so every groove (including the folk, campfire and brush grooves) uses recorded sounds. Cajon and brushes come from Freesound, shaker and tambourine from Sam Gossner's VSCO samples; all are public domain (CC0). Credits are on the Drums tab and in kit/salamander/README.md.
 

@@ -502,7 +502,7 @@ footer.status .ver{margin-left:auto;white-space:nowrap}
 <script>
 (function(){
 /* release version: bump with every change (see VERSIONING.md); shown in the footer and saved in backups */
-const APP_VERSION='1.8.0', APP_RELEASED='2026-12-06';
+const APP_VERSION='1.9.0', APP_RELEASED='2026-12-06';
 const CATS = {
   warmup:{label:'Warm-up', v:'--c-warmup'},
   rhythm:{label:'Rhythm & time', v:'--c-rhythm'},
@@ -523,7 +523,7 @@ const SEED_SONGS=[
 ];
 /* campfire songs added through chat: each is merged into the routine once and becomes the daily rhythm activity */
 const SEED_CAMPFIRE=[
-  {id:'imagine',name:'Imagine (John Lennon)',added:1796569740000,bpm:75,links:[],
+  {id:'imagine',name:'Imagine (John Lennon)',added:1796569740000,bpm:75,links:[],groove:'imagine',
    chords:'Verse: C  Cmaj7  F (repeat) · Pre-chorus: F  Am  Dm  F  G  G7 · Chorus: F  G  C  E7',
    strum:'Steady down-strums on every beat, like the piano part. Then try a soft D-DU-UDU.',
    note:'Key of C, slow and even, around 75 BPM. C to Cmaj7 is a one-finger move: lift your 1st finger off the B string.'}
@@ -684,7 +684,7 @@ function learningEx(e){
 }
 /* daily rhythm activity: campfire songs (newest first) then standard progressions; one current pick that stays until changed */
 function campfire(){return state.routine.campfire||[]}
-function cfEx(c){return {id:'cf:'+c.id,cat:'rhythm',course:'campfire',name:c.name,src:'Campfire song',links:(c.links||[]).slice(),chords:c.chords||'',strum:c.strum||'',min:10,tempo:true,bpm:c.bpm||90,
+function cfEx(c){return {id:'cf:'+c.id,cat:'rhythm',course:'campfire',name:c.name,groove:c.groove||(SEED_CAMPFIRE.find(x=>x.id===c.id)||{}).groove||undefined,src:'Campfire song',links:(c.links||[]).slice(),chords:c.chords||'',strum:c.strum||'',min:10,tempo:true,bpm:c.bpm||90,
   desc:(c.note?c.note+' ':'')+'Work through the lesson. Get each chord change clean with the click first, then play the song top to bottom at one steady tempo, singing or humming along.',tip:'Simple and steady beats fancy. Keep the strumming hand moving through every change.'}}
 function rhythmPool(){return campfire().slice().sort((a,b)=>(b.added||0)-(a.added||0)).map(c=>'cf:'+c.id).concat(LIB.filter(e=>e.course==='prog').map(e=>e.id))}
 function rhythmCur(){const pool=rhythmPool(),c=state.routine.rhythmCur;return pool.includes(c)?c:pool[0]}
@@ -954,6 +954,8 @@ const GROOVES=[
     A:{k:'x.....x.',r:'..x...x.',z:'xoxoxoxo'},B:{k:'x.....x.',s:'..x...x.',h:'x.x.x.x.'},F:{k:'x.......',m:'....xx..',l:'......xX'}},
   {id:'travis',style:'Your repertoire',name:'Don\'t Think Twice · Travis-pick folk',sig:'4/4',steps:8,beats:4,desc:'A soft kick on 1 and 3 that follows your picking thumb, a light shaker on the eighths and a whisper of cross-stick on 2 and 4. Made for Don\'t Think Twice and other alternating-bass songs.',
     A:{k:'x...x...',r:'..o...o.',z:'xoxoxoxo'},B:{k:'x...x...',r:'..x...x.',b:'XoxoXoxo'},F:{k:'x.......',b:'xoxoxxXX'}},
+  {id:'imagine',style:'Your repertoire',name:'Imagine · piano ballad',sig:'4/4',steps:8,beats:4,desc:'Slow and steady like the record: a soft kick on 1 and 3, snare on 2 and 4 and light eighths on the hi-hat for the verses. Groove B lifts the chorus with an extra kick and an open hat leading into each bar. The fill is a gentle tom roll into the chorus.',
+    A:{k:'x...x...',s:'..x...x.',h:'xoxoxoxo'},B:{k:'x...x.x.',s:'..X...X.',h:'XxXxXxX.',o:'.......x'},F:{k:'x.......',s:'..x.....',m:'....xx..',l:'......xX'}},
   {id:'ballad',style:'Folk / campfire',name:'Brush ballad',sig:'4/4',steps:8,beats:4,desc:'Soft brushes and a light cross-stick for slow songs like Imagine.',
     A:{k:'x.......',r:'..x...x.',b:'XoxoXoxo'},B:{k:'x...x...',s:'..o...o.',b:'XoxoXoxo',z:'xoxoxoxo'},F:{b:'XoxoXoxo',s:'....o.ox'}},
   {id:'six8',style:'Folk / campfire',name:'Folk 6/8',sig:'6/8',steps:6,beats:2,desc:'Two big beats of three. The click lands on 1 and 4.',
