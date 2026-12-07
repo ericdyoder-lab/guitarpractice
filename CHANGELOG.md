@@ -2,6 +2,10 @@
 
 Versions follow `MAJOR.MINOR.PATCH` (see VERSIONING.md). Each release is committed as `vX.Y.Z: …` and archived at `versions/X.Y.Z/`.
 
+## 1.9.1 (2026-12-06)
+- Imagine: now follows Justin Guitar's arrangement (Grade 3): intro, verse, pre-chorus and chorus chords as he plays them (including C/E, Dm/C and the E–E7 turn in the chorus), the song form, video chapter times, and a link to the lesson. Seed campfire songs now carry a revision number so updates like this reach routines that already have the song, without removing links you added.
+- Imagine drum groove: the description says where to tap the pedal (the G7 bar into the chorus, the last chorus bar back to the verse).
+
 ## 1.9.0 (2026-12-06)
 - Drums: an Imagine groove (Your repertoire). Verses: soft kick on 1 and 3, snare on 2 and 4, light hi-hat eighths. Groove B lifts the chorus with an extra kick and an open hat into each bar; the fill is a gentle tom roll. Imagine's daily rhythm activity now starts on these drums the first time it comes up.
 

@@ -519,7 +519,7 @@ footer.status .ver{margin-left:auto;white-space:nowrap}
 <script>
 (function(){
 /* release version: bump with every change (see VERSIONING.md); shown in the footer and saved in backups */
-const APP_VERSION='1.9.0', APP_RELEASED='2026-12-06';
+const APP_VERSION='1.9.1', APP_RELEASED='2026-12-06';
 const CATS = {
   warmup:{label:'Warm-up', v:'--c-warmup'},
   rhythm:{label:'Rhythm & time', v:'--c-rhythm'},
@@ -540,10 +540,10 @@ const SEED_SONGS=[
 ];
 /* campfire songs added through chat: each is merged into the routine once and becomes the daily rhythm activity */
 const SEED_CAMPFIRE=[
-  {id:'imagine',name:'Imagine (John Lennon)',added:1796569740000,bpm:75,links:[],groove:'imagine',
-   chords:'Verse: C  Cmaj7  F (repeat) · Pre-chorus: F  Am  Dm  F  G  G7 · Chorus: F  G  C  E7',
-   strum:'Steady down-strums on every beat, like the piano part. Then try a soft D-DU-UDU.',
-   note:'Key of C, slow and even, around 75 BPM. C to Cmaj7 is a one-finger move: lift your 1st finger off the B string.'}
+  {id:'imagine',rev:2,name:'Imagine (John Lennon)',added:1796569740000,bpm:75,links:['https://www.justinguitar.com/songs/john-lennon-imagine-chords-tabs-guitar-lesson-bs-992'],groove:'imagine',
+   chords:'Intro: C Cmaj7 | F (x2) · Verse: C Cmaj7 | F (x4) · Pre-chorus: F C | Dm Dm/C | G C | G7 · Chorus: F G | C Cmaj7 E E7 (x3), then F G | C · Form: intro, verse, verse, chorus, verse, chorus',
+   strum:'Justin starts with simple down-strums, then shows fuller patterns (video 6:56). Keep it gentle and even.',
+   note:'Justin Guitar arrangement, Grade 3, key of C, around 75 BPM. Video chapters: progression 1 at 2:10, progression 2 at 5:55, strumming at 6:56. C to Cmaj7 is a one-finger move: lift your 1st finger off the B string. In the chorus, E and E7 share a half bar.'}
 ];
 const JG='Justin Guitar', AW='ArtistWorks · Bryan Sutton', OWN='Practice staple', SD='Justin Guitar · Strumming Dynamics';
 const JGL='https://www.justinguitar.com/guitar-lessons/';
@@ -666,6 +666,9 @@ function normRoutine(r){
   out.rhythmCur=r.rhythmCur||null;
   SEED_CAMPFIRE.forEach(s=>{if(out.cfSeen.includes(s.id))return;out.cfSeen.push(s.id);
     if(!out.campfire.some(c=>c.id===s.id)){out.campfire.push({...s,links:(s.links||[]).slice()});out.rhythmCur='cf:'+s.id}});
+  // seed songs updated in a later release (rev): refresh their chords, strum, notes and groove, and add new links, keeping the user's own links
+  SEED_CAMPFIRE.forEach(s=>{const c=out.campfire.find(x=>x.id===s.id);if(!c||(c.rev||1)>=(s.rev||1))return;
+    Object.assign(c,{rev:s.rev,chords:s.chords,strum:s.strum,note:s.note,groove:s.groove});(s.links||[]).forEach(u=>{if(!c.links.includes(u))c.links.push(u)})});
   // one-time: the boom-chuck block becomes the daily rhythm block (boom-chuck lives on as a progression in it)
   if(!r.rsAdded){const i=out.blocks.findIndex(b=>b.exId==='r1');if(i>=0)out.blocks[i].exId='rs'}
   out.rsAdded=true;
@@ -815,7 +818,7 @@ function applySnapshot(snap){
       if(!d.metadata.hasPendingWrites && JSON.stringify(data)!==JSON.stringify(state.routine)){
         state.routine=normRoutine(data);
         lsSet('wh.routine',state.routine); changed=true;
-        if(!Array.isArray(data.songs)||data.learning===undefined||data.songs.some(s=>!Array.isArray(s.links))||!data.fbAdded||!data.fbMerged||!data.rsAdded||SEED_CAMPFIRE.some(s=>!(data.cfSeen||[]).includes(s.id))) store.saveRoutine();
+        if(!Array.isArray(data.songs)||data.learning===undefined||data.songs.some(s=>!Array.isArray(s.links))||!data.fbAdded||!data.fbMerged||!data.rsAdded||SEED_CAMPFIRE.some(s=>!(data.cfSeen||[]).includes(s.id))||SEED_CAMPFIRE.some(s=>{const c=(data.campfire||[]).find(x=>x.id===s.id);return c&&(c.rev||1)<(s.rev||1)})) store.saveRoutine();
       }
     } else if(d.id.indexOf('s-')===0){ sessions.push({...data,id:d.id}); }
   });
@@ -971,7 +974,7 @@ const GROOVES=[
     A:{k:'x.....x.',r:'..x...x.',z:'xoxoxoxo'},B:{k:'x.....x.',s:'..x...x.',h:'x.x.x.x.'},F:{k:'x.......',m:'....xx..',l:'......xX'}},
   {id:'travis',style:'Your repertoire',name:'Don\'t Think Twice · Travis-pick folk',sig:'4/4',steps:8,beats:4,desc:'A soft kick on 1 and 3 that follows your picking thumb, a light shaker on the eighths and a whisper of cross-stick on 2 and 4. Made for Don\'t Think Twice and other alternating-bass songs.',
     A:{k:'x...x...',r:'..o...o.',z:'xoxoxoxo'},B:{k:'x...x...',r:'..x...x.',b:'XoxoXoxo'},F:{k:'x.......',b:'xoxoxxXX'}},
-  {id:'imagine',style:'Your repertoire',name:'Imagine · piano ballad',sig:'4/4',steps:8,beats:4,desc:'Slow and steady like the record: a soft kick on 1 and 3, snare on 2 and 4 and light eighths on the hi-hat for the verses. Groove B lifts the chorus with an extra kick and an open hat leading into each bar. The fill is a gentle tom roll into the chorus.',
+  {id:'imagine',style:'Your repertoire',name:'Imagine · piano ballad',sig:'4/4',steps:8,beats:4,desc:'Slow and steady like the record: a soft kick on 1 and 3, snare on 2 and 4 and light eighths on the hi-hat for the verses. Groove B lifts the chorus with an extra kick and an open hat leading into each bar. Tap the pedal at the start of the G7 bar to fill into the chorus, and again on the last chorus bar to fill back to the verse.',
     A:{k:'x...x...',s:'..x...x.',h:'xoxoxoxo'},B:{k:'x...x.x.',s:'..X...X.',h:'XxXxXxX.',o:'.......x'},F:{k:'x.......',s:'..x.....',m:'....xx..',l:'......xX'}},
   {id:'ballad',style:'Folk / campfire',name:'Brush ballad',sig:'4/4',steps:8,beats:4,desc:'Soft brushes and a light cross-stick for slow songs like Imagine.',
     A:{k:'x.......',r:'..x...x.',b:'XoxoXoxo'},B:{k:'x...x...',s:'..o...o.',b:'XoxoXoxo',z:'xoxoxoxo'},F:{b:'XoxoXoxo',s:'....o.ox'}},

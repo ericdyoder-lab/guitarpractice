@@ -1,6 +1,6 @@
 /* Woodshed Hour service worker: keeps the app working offline.
    build.py sets CACHE to the release version, so each release gets a fresh cache. */
-const CACHE = 'woodshed-1.9.0';
+const CACHE = 'woodshed-1.9.1';
 // the recorded drum kit rarely changes, so it keeps its own cache across releases
 const KIT_CACHE = 'woodshed-kit-1';
 const SHELL = ['./', './index.html', './manifest.webmanifest',
