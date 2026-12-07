@@ -2,6 +2,9 @@
 
 Versions follow `MAJOR.MINOR.PATCH` (see VERSIONING.md). Each release is committed as `vX.Y.Z: …` and archived at `versions/X.Y.Z/`.
 
+## 1.8.0 (2026-12-06)
+- Drums, recorded kit: cajon bass and slap, brushes, shaker and tambourine are now real recordings too, so every groove (including the folk, campfire and brush grooves) uses recorded sounds. Cajon and brushes come from Freesound, shaker and tambourine from Sam Gossner's VSCO samples; all are public domain (CC0). Credits are on the Drums tab and in kit/salamander/README.md.
+
 ## 1.7.0 (2026-12-06)
 - Drums: a recorded acoustic kit, now the default, built from the Salamander Drumkit by Alexander Holm (CC BY-SA 3.0). Kick, snare, cross-stick, hi-hats, ride, crash and toms are real recordings with soft-to-hard layers and several takes each, so ghost notes, accents and repeated hits sound played. Brushes, shaker, cajon and tambourine are still synthesized.
 - Drums tab: a Kit menu to switch between the recorded kit and the synth kit, with loading status and credits for the samples.

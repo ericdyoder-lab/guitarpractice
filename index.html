@@ -519,7 +519,7 @@ footer.status .ver{margin-left:auto;white-space:nowrap}
 <script>
 (function(){
 /* release version: bump with every change (see VERSIONING.md); shown in the footer and saved in backups */
-const APP_VERSION='1.7.0', APP_RELEASED='2026-12-06';
+const APP_VERSION='1.8.0', APP_RELEASED='2026-12-06';
 const CATS = {
   warmup:{label:'Warm-up', v:'--c-warmup'},
   rhythm:{label:'Rhythm & time', v:'--c-rhythm'},
@@ -911,11 +911,12 @@ const KIT={
   l:(t,v)=>pitchHit(t,140,90,0.7*v,0.3,'sine',bus()),
   n:(t,v)=>pitchHit(t,2500,2400,0.35*v,0.02,'triangle',bus())
 };
-/* recorded acoustic kit: the Salamander Drumkit by Alexander Holm (CC BY-SA 3.0, archive.org/details/SalamanderDrumkit),
-   overhead-mic samples trimmed, faded and converted to mono MP3 in kit/salamander/. Per voice: velocity layers (soft to hard),
-   each a list of takes plus a gain that evens the layers out. Brushes, shaker, cajon and tambourine stay synthesized. */
+/* recorded acoustic kit, mono MP3s in kit/salamander/ (see the README there):
+   kick, snare, cross-stick, hats, ride, crash, toms: the Salamander Drumkit by Alexander Holm (CC BY-SA 3.0);
+   cajon and brushes: Freesound (CC0); shaker and tambourine: VSCO by Sam Gossner (CC0).
+   Per voice: velocity layers (soft to hard), each a list of takes plus a gain that evens the layers out. */
 const KIT_BASE=(/\/versions\/\d/.test(location.pathname)?'../../':'')+'kit/salamander/';
-const SAMPLE_SPEC={"c":[[["c11","c12"],0.572],[["c21","c22"],0.654]],"h":[[["h11","h12","h13","h14"],0.679],[["h21","h22","h23","h24"],0.451]],"k":[[["k12","k13","k14"],1.147],[["k21","k22","k23"],1.177],[["k31","k32","k33"],1.329]],"l":[[["l21","l22"],0.928],[["l31","l32"],0.78]],"m":[[["m21","m22"],0.597],[["m31","m32"],0.56]],"n":[[["n11","n12","n13"],0.719]],"o":[[["o11","o12","o13"],0.567],[["o21","o22","o23"],0.431]],"r":[[["r11","r12","r13","r14"],0.82]],"s":[[["s11","s12","s13"],1.006],[["s21","s22","s23"],1.319],[["s31","s32","s33"],1.44],[["s41","s42","s43"],1.541]],"y":[[["y11","y12","y13"],0.662],[["y21","y22"],0.655]]};
+const SAMPLE_SPEC={"c":[[["c11","c12"],0.572],[["c21","c22"],0.654]],"h":[[["h11","h12","h13","h14"],0.679],[["h21","h22","h23","h24"],0.451]],"k":[[["k12","k13","k14"],1.147],[["k21","k22","k23"],1.177],[["k31","k32","k33"],1.329]],"l":[[["l21","l22"],0.928],[["l31","l32"],0.78]],"m":[[["m21","m22"],0.597],[["m31","m32"],0.56]],"n":[[["n11","n12","n13"],0.719]],"o":[[["o11","o12","o13"],0.567],[["o21","o22","o23"],0.431]],"r":[[["r11","r12","r13","r14"],0.82]],"s":[[["s11","s12","s13"],1.006],[["s21","s22","s23"],1.319],[["s31","s32","s33"],1.44],[["s41","s42","s43"],1.541]],"y":[[["y11","y12","y13"],0.662],[["y21","y22"],0.655]],"q":[[["q11","q12","q13","q14"],1.535]],"w":[[["w11","w12"],1.556],[["w21"],4.491]],"z":[[["z11","z12","z13","z14","z15","z16","z17","z18"],0.972]],"t":[[["t11","t12"],2.185],[["t21","t22"],0.368]],"b":[[["b11","b12","b13","b14"],1.711],[["b21","b22","b23","b24"],0.447],[["b31","b32","b33","b34"],0.266]]};
 const kitBuf={},kitState={status:'idle',done:0,total:0},lastTake={};
 let sBus=null,openHat=null;
 function sampleBus(){if(!sBus){sBus=ac.createDynamicsCompressor();sBus.threshold.value=-14;sBus.knee.value=10;sBus.ratio.value=3;sBus.attack.value=0.003;sBus.release.value=0.15;sBus.connect(bus())}return sBus}
@@ -1090,7 +1091,7 @@ function renderDrums(){
     <div class="panel">
       <h3>Hands-free</h3>
       <p class="muted" style="font-size:14px;margin-top:6px;max-width:70ch">A Bluetooth page-turner foot pedal works as a foot switch. Page Down, Right arrow (or Down arrow on this tab) works the pedal, and Page Up or Left arrow stops the drums. On this tab the space bar works the pedal too. The same drums are available on any exercise: switch the metronome from Click to Drums on the Practice tab, and each exercise remembers its groove.</p>
-      <p class="muted" style="font-size:13px;margin-top:10px;max-width:70ch">The recorded kit is the <a href="https://archive.org/details/SalamanderDrumkit" target="_blank" rel="noopener">Salamander Drumkit</a> by Alexander Holm, used under <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a> (trimmed and converted to MP3). Kick, snare, cross-stick, hi-hats, ride, crash and toms are recorded; brushes, shaker, cajon and tambourine are still synthesized.</p>
+      <p class="muted" style="font-size:13px;margin-top:10px;max-width:70ch">The recorded kit is the <a href="https://archive.org/details/SalamanderDrumkit" target="_blank" rel="noopener">Salamander Drumkit</a> by Alexander Holm, used under <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a> (trimmed and converted to MP3). Cajon and brushes come from <a href="https://freesound.org" target="_blank" rel="noopener">Freesound</a> (carlmartin, segaface, bikesnbassboi and Srirachasocks), and shaker and tambourine from Sam Gossner's <a href="https://versilian-studios.com/vsco-community/" target="_blank" rel="noopener">VSCO</a> samples, all public domain (CC0).</p>
     </div>
   </div>`;
   $('#pedalBtn').onclick=pedal;
