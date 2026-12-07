@@ -30,3 +30,9 @@ All public domain (CC0 1.0); no credit required, but credited here anyway. Prepa
 | t tambourine | Tamb1-Hit v1/v2, two takes each | Sam Gossner, VSCO 2 Community Edition (CC0) |
 
 The Freesound sounds were taken from Freesound's MP3 previews. The VSCO licence text is in `LICENSE-CC0-VSCO`.
+
+## Adding sounds later
+
+When a new groove needs a sound this kit doesn't have, ask Eric for permission before fetching more from these sources
+(Salamander Drumkit, Freesound CC0 sounds, VSCO). Prefer CC0 or CC BY sounds, credit them here and on the Drums tab,
+and prepare them with the same scripts so levels and trimming match.
