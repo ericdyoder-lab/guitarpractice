@@ -2,6 +2,9 @@
 
 Versions follow `MAJOR.MINOR.PATCH` (see VERSIONING.md). Each release is committed as `vX.Y.Z: …` and archived at `versions/X.Y.Z/`.
 
+## 1.10.0 (2026-12-13)
+- Strumming Dynamics drills: points from Justin Guitar's course workbook, in short form. Strum-pattern grids (counts, down/up strokes, missed strokes, muted hits and accents) for Old Faithful, the fill and build examples, backbeat accent, hold, mute and hit, the push (both bars), all-down 8ths with the backbeat, and the two 6/8 patterns. Added the 1–10 volume scale to Volume levels, volume targets to Backbeat accent, the palm-chop option to Muting the backbeat, string targets and palm-mute options to All-down 8ths, where fills and builds belong, and 6/8 vs 3/4. Every Strumming Dynamics drill shows Justin's practice order. The Old Faithful exercise also gets its grid.
+
 ## 1.9.1 (2026-12-06)
 - Imagine: now follows Justin Guitar's arrangement (Grade 3): intro, verse, pre-chorus and chorus chords as he plays them (including C/E, Dm/C and the E–E7 turn in the chorus), the song form, video chapter times, and a link to the lesson. Seed campfire songs now carry a revision number so updates like this reach routines that already have the song, without removing links you added.
 - Imagine drum groove: the description says where to tap the pedal (the G7 bar into the chorus, the last chorus bar back to the verse).
