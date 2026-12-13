@@ -2,6 +2,11 @@
 
 Versions follow `MAJOR.MINOR.PATCH` (see VERSIONING.md). Each release is committed as `vX.Y.Z: …` and archived at `versions/X.Y.Z/`.
 
+## 1.11.0 (2026-12-13)
+- Fingerstyle course: Six String Fingerpicking's Complete Guide to Fingerstyle Guitar (Beginner) is built in. A new "Fingerstyle course lesson" block keeps your place in all 144 lessons (17 sections), links straight to the lesson, gives a practice note for its section, and has a lesson menu with Previous and Next lesson buttons. It starts at Advancing the Thumb with Chords, the first core lesson not yet started.
+- Fingerstyle drills: 12 technique drills drawn from the course (first patterns with chords, advancing the thumb, dexterity exercises, pinches, thumb independence, alternating bass in three forms, palm muting, the 15 essential patterns, the bass strum, strumming and fingerpicking together), each linked to its lesson. A new "Fingerstyle drill" block rotates through them the way the strumming drill does.
+- Fingerstyle day template: course lesson, fingerstyle drill, Major Scale Maestro and two fingerstyle songs.
+
 ## 1.10.0 (2026-12-13)
 - Strumming Dynamics drills: points from Justin Guitar's course workbook, in short form. Strum-pattern grids (counts, down/up strokes, missed strokes, muted hits and accents) for Old Faithful, the fill and build examples, backbeat accent, hold, mute and hit, the push (both bars), all-down 8ths with the backbeat, and the two 6/8 patterns. Added the 1–10 volume scale to Volume levels, volume targets to Backbeat accent, the palm-chop option to Muting the backbeat, string targets and palm-mute options to All-down 8ths, where fills and builds belong, and 6/8 vs 3/4. Every Strumming Dynamics drill shows Justin's practice order. The Old Faithful exercise also gets its grid.
 
