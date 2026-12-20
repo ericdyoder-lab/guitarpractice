@@ -2,6 +2,9 @@
 
 Versions follow `MAJOR.MINOR.PATCH` (see VERSIONING.md). Each release is committed as `vX.Y.Z: …` and archived at `versions/X.Y.Z/`.
 
+## 1.17.0 (2026-12-20)
+- Drums: a wood block. Seven recorded hits in three layers (soft, medium, loud) from Sam Gossner's VSCO "Woodclick" samples (CC0), with a synthesized wood block for the synth kit. Add it to any groove in the editor with "Add a drum".
+
 ## 1.16.0 (2026-12-20)
 - Colour scheme changed to earth tones, in light and dark: sand and cream neutrals with dark-brown text, a terracotta accent, and focus-area colours of taupe (warm-up), ochre (rhythm), slate teal (scale), olive (melody), plum (fingerstyle) and brick (repertoire). All text colours meet WCAG AA. Checkboxes and sliders follow the accent. Home-screen icon: dark walnut with the amber soundhole.
 
