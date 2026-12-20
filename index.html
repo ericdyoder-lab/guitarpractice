@@ -275,6 +275,9 @@ form.custom .chk{flex-direction:row;align-items:center;gap:8px}
 .pgrid .pc.v1{background:var(--accent)}
 .pgrid .pc.v2{background:color-mix(in srgb,var(--accent) 60%,var(--sunk))}
 .pgrid .pc.v3{background:color-mix(in srgb,var(--accent) 28%,var(--sunk))}
+.pgrid .pc.ph{box-shadow:inset 0 0 0 2px var(--ink);background:color-mix(in srgb,var(--ink) 14%,var(--sunk))}
+.pgrid .pc.ph.v1,.pgrid .pc.ph.v2,.pgrid .pc.ph.v3{background:var(--accent);filter:brightness(1.2) saturate(1.2)}
+.pgrid-wrap.live .eyebrow{color:var(--accent)}
 .pgrid.editing .pc{height:26px;border:0;padding:0;cursor:pointer;font:inherit}
 .pgrid.editing .pc:hover{outline:2px solid color-mix(in srgb,var(--accent) 50%,transparent)}
 .pgrid.editing .pc:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
@@ -538,7 +541,7 @@ footer.status .ver{margin-left:auto;white-space:nowrap}
 <script>
 (function(){
 /* release version: bump with every change (see VERSIONING.md); shown in the footer and saved in backups */
-const APP_VERSION='1.13.2', APP_RELEASED='2026-12-20';
+const APP_VERSION='1.14.0', APP_RELEASED='2026-12-20';
 const CATS = {
   warmup:{label:'Warm-up', v:'--c-warmup'},
   rhythm:{label:'Rhythm & time', v:'--c-rhythm'},
@@ -1079,7 +1082,8 @@ function drumSchedule(){
     if(drum.phase==='count'){if(st%per===0)hit('n',t,st===0?1:0.75)}
     else if(drum.phase==='end'){if(st===0){hit('c',t,1);hit('k',t,1)}}
     else if(drum.phase!=='done'){
-      const pat=drum.phase==='fill'?(g.F||g.A):(g[drum.part]||g.A);
+      const pat=drum.phase==='fill'?(g.F||g.A):(g[drum.part]||g.A),pk=drum.phase==='fill'?(g.F?'F':'A'):(g[drum.part]?drum.part:'A');
+      setTimeout(()=>playhead(pk,st),Math.max(0,(t-ac.currentTime)*1000));
       if(st===0&&drum.crash){hit('c',t,0.9);drum.crash=false}
       for(const k in pat){const v=VEL[pat[k][st]];if(v)hit(k,t,v)}
     }
@@ -1135,15 +1139,24 @@ function drumUI(){
   const n=G().beats;
   ['#dBeats'].concat(metro.mode==='drums'?['#beatsRow']:[]).forEach(sel=>{const el=$(sel);if(el&&el.children.length!==n)el.innerHTML=drumDots(n)});
   const gv=$('#grooveView');if(gv&&gv.dataset.g!==drum.groove)renderDrums();
-  if(!on)document.querySelectorAll('[data-beat]').forEach(el=>el.classList.remove('on'));
+  if(!on){document.querySelectorAll('[data-beat]').forEach(el=>el.classList.remove('on'));playheadClear()}
 }
 const HIT_NAME={X:'accent','x':'hit',o:'ghost note','.':'off'};
+/* playhead: light the step that is sounding in the grid that is playing */
+function playhead(part,st){
+  if(!drumsOn())return;
+  document.querySelectorAll('.pc.ph').forEach(c=>c.classList.remove('ph'));
+  document.querySelectorAll('.pgrid-wrap.live').forEach(w=>{if(w.dataset.part!==part)w.classList.remove('live')});
+  const w=document.querySelector(`.pgrid-wrap[data-part="${part}"]`);if(!w)return;
+  w.classList.add('live');w.querySelectorAll(`.pc[data-step="${st}"]`).forEach(c=>c.classList.add('ph'));
+}
+function playheadClear(){document.querySelectorAll('.pc.ph').forEach(c=>c.classList.remove('ph'));document.querySelectorAll('.pgrid-wrap.live').forEach(w=>w.classList.remove('live'))}
 function patternGrid(pat,g,label,part,edit){
   const keys=Object.keys(pat);const per=stepsPerBeat(g);
   const cell=(k,c,i)=>{const cls=`pc ${c==='X'?'v1':c==='x'?'v2':c==='o'?'v3':''} ${i%per===0?'bs':''}`;
-    return edit?`<button type="button" class="${cls}" data-cell="${part}|${k}|${i}" aria-label="${esc((KIT_NAMES[k]||k)+', step '+(i+1)+': '+HIT_NAME[c])}"></button>`:`<i class="${cls}"></i>`};
+    return edit?`<button type="button" class="${cls}" data-step="${i}" data-cell="${part}|${k}|${i}" aria-label="${esc((KIT_NAMES[k]||k)+', step '+(i+1)+': '+HIT_NAME[c])}"></button>`:`<i class="${cls}" data-step="${i}"></i>`};
   const add=edit?Object.keys(KIT_NAMES).filter(k=>!keys.includes(k)):[];
-  return `<div class="pgrid-wrap"><p class="eyebrow">${esc(label)}</p><div class="pgrid${edit?' editing':''}" style="--n:${g.steps}">${keys.map(k=>`<span class="pk">${esc(KIT_NAMES[k]||k)}</span>${[...pat[k]].map((c,i)=>cell(k,c,i)).join('')}`).join('')}</div>
+  return `<div class="pgrid-wrap" data-part="${part||''}"><p class="eyebrow">${esc(label)}</p><div class="pgrid${edit?' editing':''}" style="--n:${g.steps}">${keys.map(k=>`<span class="pk">${esc(KIT_NAMES[k]||k)}</span>${[...pat[k]].map((c,i)=>cell(k,c,i)).join('')}`).join('')}</div>
     ${add.length?`<label class="lbl addrow">Add a drum <select data-addrow="${part}"><option value="">Choose\u2026</option>${add.map(k=>`<option value="${k}">${esc(KIT_NAMES[k])}</option>`).join('')}</select></label>`:''}</div>`;
 }
 /* editing: tap a cell to cycle off -> hit -> accent -> ghost -> off; changes play straight away and are kept until Reset or Save */

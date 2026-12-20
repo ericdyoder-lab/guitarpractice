@@ -2,6 +2,9 @@
 
 Versions follow `MAJOR.MINOR.PATCH` (see VERSIONING.md). Each release is committed as `vX.Y.Z: …` and archived at `versions/X.Y.Z/`.
 
+## 1.14.0 (2026-12-20)
+- Drums tab: a playhead. While the drums play, the step that is sounding is outlined in the grid that is playing (Groove A, Groove B or Fill), hits on that step light up brighter, and the playing grid's label turns orange. Works while editing too, and clears when the drums stop.
+
 ## 1.13.2 (2026-12-20)
 - Fix: in the Claude version, a copy of your routine arriving from your account in the half-second before a change was saved could overwrite that change (for example a groove edit or the switch to 16th notes). Local changes now win until the account confirms them.
 
