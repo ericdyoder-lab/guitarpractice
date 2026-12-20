@@ -530,7 +530,7 @@ footer.status .ver{margin-left:auto;white-space:nowrap}
 <script>
 (function(){
 /* release version: bump with every change (see VERSIONING.md); shown in the footer and saved in backups */
-const APP_VERSION='1.11.0', APP_RELEASED='2026-12-13';
+const APP_VERSION='1.12.0', APP_RELEASED='2026-12-20';
 const CATS = {
   warmup:{label:'Warm-up', v:'--c-warmup'},
   rhythm:{label:'Rhythm & time', v:'--c-rhythm'},
@@ -1003,6 +1003,12 @@ const GROOVES=[
     A:{k:'x...x...',s:'..x...x.',h:'x.x.x.x.'},B:{k:'x...x...',s:'..X...X.',h:'xxxxxxxx'},F:{k:'x.......',s:'....xxXX',m:'..xx....'}},
   {id:'waltz',style:'Bluegrass / country',name:'Country waltz',sig:'3/4',steps:6,beats:3,desc:'Boom on 1, chick on 2 and 3, for waltzes and slow country.',
     A:{k:'x.....',r:'..x.x.',b:'xoxoxo'},B:{k:'x.....',s:'..x.x.',h:'x.x.x.'},F:{k:'x.....',s:'..xxXX'}},
+  {id:'boom-chicka',style:'Bluegrass / country',name:'Boom-chicka brushes',sig:'4/4',steps:8,beats:4,desc:'The freight-train country feel: kick on every beat, brushes leaning on the off-beats. Groove B switches the brushes for snare on the "ands".',
+    A:{k:'x.x.x.x.',b:'oXoXoXoX'},B:{k:'x.x.x.x.',s:'.x.x.x.x',h:'x.x.x.x.'},F:{k:'x.......',s:'..x.xxXX',b:'oX......'}},
+  {id:'country-shuffle',style:'Bluegrass / country',name:'Country shuffle',sig:'4/4 shuffle',steps:12,beats:4,desc:'A honky-tonk shuffle: swung hi-hat, cross-stick on 2 and 4, kick on 1 and 3. Groove B moves to the snare and a swung ride for the chorus or solos.',
+    A:{k:'x.....x.....',r:'...x.....x..',h:'x.xx.xx.xx.x'},B:{k:'x.....x..x..',s:'...X.....X..',y:'x.xx.xx.xx.x'},F:{k:'x...........',s:'...x.x..xX.X',m:'......x.x...'}},
+  {id:'country-rock',style:'Bluegrass / country',name:'Country rock',sig:'4/4',steps:8,beats:4,desc:'An easy-rolling country rock beat: kick on 1 and the "and" of 3, snare on 2 and 4, eighths on the hat and tambourine on the backbeat. Groove B opens the hat for the chorus.',
+    A:{k:'x....x..',s:'..x...x.',h:'xoxoxoxo',t:'..x...x.'},B:{k:'x....xx.',s:'..X...X.',h:'XxXxXxX.',o:'.......x',t:'..x...x.'},F:{k:'x.......',s:'..x.....',m:'....xx..',l:'......xX'}},
   {id:'folk',style:'Folk / campfire',name:'Folk strum (cajon)',sig:'4/4',steps:8,beats:4,desc:'Cajon and shaker, the sound of a campfire circle. Stays out of the way of the guitar.',
     A:{q:'x...x.x.',w:'..X...X.',z:'XoXoXoXo'},B:{q:'x..xx.x.',w:'..X...X.',z:'XoXoXoXo',t:'..x...x.'},F:{q:'x...x...',w:'..x.xxXX'}},
   {id:'sciota',style:'Your repertoire',name:'Big Sciota · fiddle reel',sig:'4/4',steps:8,beats:4,desc:'Driving brushes on every eighth, a kick on 1 and 3 and a sharp cross-stick on 2 and 4, like a mandolin chop pushing the tune along. Groove B adds tambourine for the second time through.',
@@ -1027,6 +1033,14 @@ const GROOVES=[
     A:{k:'x.....',r:'...x..',z:'XooXoo'},B:{k:'x....x',s:'...X..',h:'xxxxxx'},F:{k:'x.....',m:'xx....',l:'..xxXX'}},
   {id:'cajon-rock',style:'Folk / campfire',name:'Folk-rock cajon',sig:'4/4',steps:8,beats:4,desc:'A busier cajon groove with a push into beat 3.',
     A:{q:'x..x..x.',w:'..X...X.',z:'xoxoxoxo'},B:{q:'x..x.xx.',w:'..X...X.',z:'xoxoxoxo',t:'..x...x.'},F:{q:'x.......',w:'..xxXXXX'}},
+  {id:'ripple',style:'Folk / campfire',name:'Ripple \u00b7 folk waltz',sig:'3/4',steps:6,beats:3,desc:'Made for Ripple and other gentle folk waltzes: a soft kick on 1, brushes on every eighth leaning on the beat, and tambourine on 2 and 3. Groove B lifts the chorus with cross-stick and shaker; the fill is a light tom roll across the bar.',
+    A:{k:'x.....',b:'Xoxoxo',t:'..x.x.'},B:{k:'x...x.',r:'..x.x.',z:'Xoxoxo',t:'..x.x.'},F:{k:'x.....',m:'..xx..',l:'....xX'}},
+  {id:'stomp',style:'Folk / campfire',name:'Stomp and tambourine',sig:'4/4',steps:8,beats:4,desc:'Big folk stomp: a heavy kick on every beat with snare and tambourine on 2 and 4. Groove B adds floor-tom eighths for a big sing-along chorus.',
+    A:{k:'X.x.X.x.',s:'..X...X.',t:'..x...x.'},B:{k:'X.x.X.x.',s:'..X...X.',t:'xxXxxxXx',l:'xoxoxoxo'},F:{k:'x.......',l:'xxxxXXXX'}},
+  {id:'light-perc',style:'Folk / campfire',name:'Shaker and tambourine',sig:'4/4',steps:8,beats:4,desc:'Hand percussion only, for singer-songwriter songs: shaker eighths, tambourine on 2 and 4, a cajon bass on 1. Groove B adds the cajon slap.',
+    A:{q:'x.......',z:'XoxoXoxo',t:'..x...x.'},B:{q:'x...x...',w:'..x...x.',z:'XoxoXoxo',t:'..x...x.'},F:{q:'x.......',w:'..x.xxXX',z:'Xo......'}},
+  {id:'jig',style:'Folk / campfire',name:'Jig (bodhr\u00e1n style)',sig:'6/8',steps:6,beats:2,desc:'A Celtic jig feel in 6/8 on floor tom and cajon, like a bodhr\u00e1n: strong on 1 and 4, lighter strokes between. Groove B adds the shaker and a slap on 4.',
+    A:{l:'XoxXox',q:'x.....'},B:{l:'XoxXox',q:'x.....',w:'...x..',z:'xoxxox'},F:{l:'xxxxxx',m:'....xX'}},
   {id:'rock',style:'Rock / blues',name:'Rock beat',sig:'4/4',steps:8,beats:4,desc:'The classic: eighths on the hat, snare on 2 and 4. B moves to the ride.',
     A:{k:'x...x.x.',s:'..X...X.',h:'xxxxxxxx'},B:{k:'x..xx.x.',s:'..X...X.',y:'XxXxXxXx'},F:{k:'x.......',s:'xx......',m:'..xx....',l:'....xxXX'}},
   {id:'halftime',style:'Rock / blues',name:'Half-time rock',sig:'4/4',steps:8,beats:4,desc:'Snare only on 3, so the song feels half as fast without changing tempo.',

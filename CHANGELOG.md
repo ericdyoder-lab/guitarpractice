@@ -2,6 +2,9 @@
 
 Versions follow `MAJOR.MINOR.PATCH` (see VERSIONING.md). Each release is committed as `vX.Y.Z: …` and archived at `versions/X.Y.Z/`.
 
+## 1.12.0 (2026-12-20)
+- Drums: seven new grooves, all using the existing recorded kit. Bluegrass / country: Boom-chicka brushes, Country shuffle, Country rock. Folk / campfire: Ripple (a gentle 3/4 folk waltz), Stomp and tambourine, Shaker and tambourine (hand percussion only), and a 6/8 jig in bodhrán style.
+
 ## 1.11.0 (2026-12-13)
 - Fingerstyle course: Six String Fingerpicking's Complete Guide to Fingerstyle Guitar (Beginner) is built in. A new "Fingerstyle course lesson" block keeps your place in all 144 lessons (17 sections), links straight to the lesson, gives a practice note for its section, and has a lesson menu with Previous and Next lesson buttons. It starts at Advancing the Thumb with Chords, the first core lesson not yet started.
 - Fingerstyle drills: 12 technique drills drawn from the course (first patterns with chords, advancing the thumb, dexterity exercises, pinches, thumb independence, alternating bass in three forms, palm muting, the 15 essential patterns, the bass strum, strumming and fingerpicking together), each linked to its lesson. A new "Fingerstyle drill" block rotates through them the way the strumming drill does.
