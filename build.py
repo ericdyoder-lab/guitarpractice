@@ -34,8 +34,8 @@ def head(prefix, extra=""):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#EDF2F8" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0D1522" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F3EEE6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1A1612" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Woodshed">
@@ -60,7 +60,7 @@ if ('serviceWorker' in navigator) {
 """
 
 def archive_banner(version, released):
-    return f"""<style>.arch{{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:#1E5DA6;color:#FFFFFF;font:500 14px/1.4 -apple-system,BlinkMacSystemFont,sans-serif;padding:10px max(16px,env(safe-area-inset-left,0px));display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between}}.arch a{{color:#FFFFFF;font-weight:700}}</style>
+    return f"""<style>.arch{{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:#9A4C29;color:#FFFFFF;font:500 14px/1.4 -apple-system,BlinkMacSystemFont,sans-serif;padding:10px max(16px,env(safe-area-inset-left,0px));display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between}}.arch a{{color:#FFFFFF;font-weight:700}}</style>
 <div class="arch" role="status"><span>Archived version {version} ({released}). It uses the same saved practice data as the current app, so download a backup before trying it.</span><a href="../../">Back to the current version</a></div>
 """
 
@@ -89,7 +89,7 @@ def main():
     (VERSIONS / "index.html").write_text(f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Woodshed Hour versions</title>
-<style>:root{{--bg:#EDF2F8;--fg:#13233A;--muted:#536479;--accent:#1E5DA6}}@media (prefers-color-scheme:dark){{:root{{--bg:#0D1522;--fg:#E3EBF5;--muted:#95A6BC;--accent:#6AA7F0;color-scheme:dark}}}}
+<style>:root{{--bg:#F3EEE6;--fg:#2B2219;--muted:#6B5D4E;--accent:#9A4C29}}@media (prefers-color-scheme:dark){{:root{{--bg:#1A1612;--fg:#EEE6DA;--muted:#B0A291;--accent:#E08A5C;color-scheme:dark}}}}
 body{{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 -apple-system,BlinkMacSystemFont,sans-serif;padding:24px max(16px,env(safe-area-inset-left,0px))}}main{{max-width:640px;margin:0 auto}}
 a{{color:var(--accent);font-weight:600}}li{{margin:8px 0}}li span,p{{color:var(--muted)}}</style></head>
 <body><main><h1>Woodshed Hour versions</h1>

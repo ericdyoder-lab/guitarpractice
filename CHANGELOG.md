@@ -2,6 +2,9 @@
 
 Versions follow `MAJOR.MINOR.PATCH` (see VERSIONING.md). Each release is committed as `vX.Y.Z: …` and archived at `versions/X.Y.Z/`.
 
+## 1.16.0 (2026-12-20)
+- Colour scheme changed to earth tones, in light and dark: sand and cream neutrals with dark-brown text, a terracotta accent, and focus-area colours of taupe (warm-up), ochre (rhythm), slate teal (scale), olive (melody), plum (fingerstyle) and brick (repertoire). All text colours meet WCAG AA. Checkboxes and sliders follow the accent. Home-screen icon: dark walnut with the amber soundhole.
+
 ## 1.15.0 (2026-12-20)
 - New colour scheme in shades of blue with complementary accents, in light and dark. Blue is the main accent (buttons, drum grids, highlights); the focus areas keep their own colours: slate for warm-ups, burnt orange for rhythm, ocean blue for scales, teal for melody, indigo for fingerstyle, coral for repertoire. All text colours meet WCAG AA contrast. The home-screen icon is now navy with the amber soundhole, and the archive banner, version list and phone status bar use the new colours.
 

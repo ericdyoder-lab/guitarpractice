@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#EDF2F8" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0D1522" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F3EEE6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1A1612" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Woodshed">
@@ -23,28 +23,29 @@
 <style>
 /* Layout: a practice console. Left = the block you're playing now (timer + metronome); right = the hour as a setlist. Other tabs: plan, library, progress. */
 :root{
-  --bg:#EDF2F8; --surface:#FAFCFE; --sunk:#E0E8F1; --ink:#13233A; --muted:#536479; --line:#C9D5E3;
-  --accent:#1E5DA6; --accent-ink:#FFFFFF; --accent-soft:#DAE7F6;
-  --c-warmup:#5D6E84; --c-rhythm:#A65616; --c-scale:#1C6FA6; --c-melody:#127878; --c-finger:#5848A8; --c-play:#B03E2E;
-  --good:#2C7A57; --danger:#B23838;
+  --bg:#F3EEE6; --surface:#FBF8F3; --sunk:#E8E0D3; --ink:#2B2219; --muted:#6B5D4E; --line:#D8CDBD;
+  --accent:#9A4C29; --accent-ink:#FFFFFF; --accent-soft:#F0DDD1;
+  --c-warmup:#6E6255; --c-rhythm:#8E570F; --c-scale:#4A6A6C; --c-melody:#5A6C33; --c-finger:#7A4E63; --c-play:#9B3D36;
+  --good:#44703A; --danger:#A93A2E;
   --f-display:"Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
   --f-body:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --f-mono:"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
   --r:10px;
 }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
-  --bg:#0D1522; --surface:#142033; --sunk:#1B2A3F; --ink:#E3EBF5; --muted:#95A6BC; --line:#29394F;
-  --accent:#6AA7F0; --accent-ink:#0A1526; --accent-soft:#1D3353;
-  --c-warmup:#9AABC1; --c-rhythm:#F0A15A; --c-scale:#6DB3E5; --c-melody:#5CC6C0; --c-finger:#A89AEB; --c-play:#F08A76;
-  --good:#6BC49A; --danger:#F07B7B; color-scheme:dark;
+  --bg:#1A1612; --surface:#231E18; --sunk:#2D261F; --ink:#EEE6DA; --muted:#B0A291; --line:#3A3128;
+  --accent:#E08A5C; --accent-ink:#1E120B; --accent-soft:#45291C;
+  --c-warmup:#B3A796; --c-rhythm:#E0A452; --c-scale:#8FB3B0; --c-melody:#A9BC78; --c-finger:#C99AB0; --c-play:#E58677;
+  --good:#92C27B; --danger:#EE8070; color-scheme:dark;
 }}
 :root[data-theme="dark"]{
-  --bg:#0D1522; --surface:#142033; --sunk:#1B2A3F; --ink:#E3EBF5; --muted:#95A6BC; --line:#29394F;
-  --accent:#6AA7F0; --accent-ink:#0A1526; --accent-soft:#1D3353;
-  --c-warmup:#9AABC1; --c-rhythm:#F0A15A; --c-scale:#6DB3E5; --c-melody:#5CC6C0; --c-finger:#A89AEB; --c-play:#F08A76;
-  --good:#6BC49A; --danger:#F07B7B; color-scheme:dark;
+  --bg:#1A1612; --surface:#231E18; --sunk:#2D261F; --ink:#EEE6DA; --muted:#B0A291; --line:#3A3128;
+  --accent:#E08A5C; --accent-ink:#1E120B; --accent-soft:#45291C;
+  --c-warmup:#B3A796; --c-rhythm:#E0A452; --c-scale:#8FB3B0; --c-melody:#A9BC78; --c-finger:#C99AB0; --c-play:#E58677;
+  --good:#92C27B; --danger:#EE8070; color-scheme:dark;
 }
 *{box-sizing:border-box}
+input[type=checkbox],input[type=radio],input[type=range]{accent-color:var(--accent)}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5}
 .wrap{max-width:1100px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
 h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.15}
@@ -541,7 +542,7 @@ footer.status .ver{margin-left:auto;white-space:nowrap}
 <script>
 (function(){
 /* release version: bump with every change (see VERSIONING.md); shown in the footer and saved in backups */
-const APP_VERSION='1.15.0', APP_RELEASED='2026-12-20';
+const APP_VERSION='1.16.0', APP_RELEASED='2026-12-20';
 const CATS = {
   warmup:{label:'Warm-up', v:'--c-warmup'},
   rhythm:{label:'Rhythm & time', v:'--c-rhythm'},
