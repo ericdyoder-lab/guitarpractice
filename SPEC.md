@@ -27,7 +27,7 @@ One self-contained HTML page (no build tools, no frameworks). Six tabs:
 | **Library** | Every exercise as a card, campfire songs, repertoire, custom exercises |
 | **Progress** | Streak, minutes, calendar, time by focus, repertoire freshness, tempo history, practice log, backup |
 
-Visual identity: "a practice console". Fonts Bricolage Grotesque (display), IBM Plex Sans (body), IBM Plex Mono (numbers). Palette tokens on `:root` with full dark-mode versions: bronze accent (phosphor-bronze strings), green-grey neutrals, one colour per focus area (warm-up grey, rhythm bronze, scale blue, melody green, fingerstyle purple, songs rose). The hour is drawn as a guitar neck: one segment per block, a fret line every 5 minutes, a playhead.
+Visual identity: "a practice console". Fonts Bricolage Grotesque (display), IBM Plex Sans (body), IBM Plex Mono (numbers). Palette tokens on `:root` with full dark-mode versions: blue accent (light #1E5DA6, dark #6AA7F0) on blue-grey neutrals, with complementary colours per focus area (warm-up slate, rhythm burnt orange, scale ocean blue, melody teal, fingerstyle indigo, songs coral); all text colours meet WCAG AA. Home-screen icon: navy with an amber soundhole. The hour is drawn as a guitar neck: one segment per block, a fret line every 5 minutes, a playhead.
 
 ## 3. Focus areas (categories)
 

@@ -2,6 +2,9 @@
 
 Versions follow `MAJOR.MINOR.PATCH` (see VERSIONING.md). Each release is committed as `vX.Y.Z: …` and archived at `versions/X.Y.Z/`.
 
+## 1.15.0 (2026-12-20)
+- New colour scheme in shades of blue with complementary accents, in light and dark. Blue is the main accent (buttons, drum grids, highlights); the focus areas keep their own colours: slate for warm-ups, burnt orange for rhythm, ocean blue for scales, teal for melody, indigo for fingerstyle, coral for repertoire. All text colours meet WCAG AA contrast. The home-screen icon is now navy with the amber soundhole, and the archive banner, version list and phone status bar use the new colours.
+
 ## 1.14.0 (2026-12-20)
 - Drums tab: a playhead. While the drums play, the step that is sounding is outlined in the grid that is playing (Groove A, Groove B or Fill), hits on that step light up brighter, and the playing grid's label turns orange. Works while editing too, and clears when the drums stop.
 

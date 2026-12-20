@@ -6,26 +6,26 @@
 <style>
 /* Layout: a practice console. Left = the block you're playing now (timer + metronome); right = the hour as a setlist. Other tabs: plan, library, progress. */
 :root{
-  --bg:#EEF0EA; --surface:#FBFCF8; --sunk:#E3E6DE; --ink:#1D2520; --muted:#5A655D; --line:#D2D7CC;
-  --accent:#9C6A22; --accent-ink:#FFFDF7; --accent-soft:#F1E4CE;
-  --c-warmup:#6F7A72; --c-rhythm:#9C6A22; --c-scale:#3B6488; --c-melody:#4A7745; --c-finger:#6A4F8F; --c-play:#93485A;
-  --good:#3F7A45; --danger:#A23B32;
+  --bg:#EDF2F8; --surface:#FAFCFE; --sunk:#E0E8F1; --ink:#13233A; --muted:#536479; --line:#C9D5E3;
+  --accent:#1E5DA6; --accent-ink:#FFFFFF; --accent-soft:#DAE7F6;
+  --c-warmup:#5D6E84; --c-rhythm:#A65616; --c-scale:#1C6FA6; --c-melody:#127878; --c-finger:#5848A8; --c-play:#B03E2E;
+  --good:#2C7A57; --danger:#B23838;
   --f-display:"Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
   --f-body:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --f-mono:"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
   --r:10px;
 }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
-  --bg:#121713; --surface:#1A211C; --sunk:#232B25; --ink:#E5E9E1; --muted:#9AA59C; --line:#2F3A32;
-  --accent:#D39A4C; --accent-ink:#1A140A; --accent-soft:#3A2D1A;
-  --c-warmup:#97A39A; --c-rhythm:#D39A4C; --c-scale:#7DA6CC; --c-melody:#86B97F; --c-finger:#B29BD8; --c-play:#D08598;
-  --good:#7DBB82; --danger:#E0766B; color-scheme:dark;
+  --bg:#0D1522; --surface:#142033; --sunk:#1B2A3F; --ink:#E3EBF5; --muted:#95A6BC; --line:#29394F;
+  --accent:#6AA7F0; --accent-ink:#0A1526; --accent-soft:#1D3353;
+  --c-warmup:#9AABC1; --c-rhythm:#F0A15A; --c-scale:#6DB3E5; --c-melody:#5CC6C0; --c-finger:#A89AEB; --c-play:#F08A76;
+  --good:#6BC49A; --danger:#F07B7B; color-scheme:dark;
 }}
 :root[data-theme="dark"]{
-  --bg:#121713; --surface:#1A211C; --sunk:#232B25; --ink:#E5E9E1; --muted:#9AA59C; --line:#2F3A32;
-  --accent:#D39A4C; --accent-ink:#1A140A; --accent-soft:#3A2D1A;
-  --c-warmup:#97A39A; --c-rhythm:#D39A4C; --c-scale:#7DA6CC; --c-melody:#86B97F; --c-finger:#B29BD8; --c-play:#D08598;
-  --good:#7DBB82; --danger:#E0766B; color-scheme:dark;
+  --bg:#0D1522; --surface:#142033; --sunk:#1B2A3F; --ink:#E3EBF5; --muted:#95A6BC; --line:#29394F;
+  --accent:#6AA7F0; --accent-ink:#0A1526; --accent-soft:#1D3353;
+  --c-warmup:#9AABC1; --c-rhythm:#F0A15A; --c-scale:#6DB3E5; --c-melody:#5CC6C0; --c-finger:#A89AEB; --c-play:#F08A76;
+  --good:#6BC49A; --danger:#F07B7B; color-scheme:dark;
 }
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5}
@@ -524,7 +524,7 @@ footer.status .ver{margin-left:auto;white-space:nowrap}
 <script>
 (function(){
 /* release version: bump with every change (see VERSIONING.md); shown in the footer and saved in backups */
-const APP_VERSION='1.14.0', APP_RELEASED='2026-12-20';
+const APP_VERSION='1.15.0', APP_RELEASED='2026-12-20';
 const CATS = {
   warmup:{label:'Warm-up', v:'--c-warmup'},
   rhythm:{label:'Rhythm & time', v:'--c-rhythm'},
