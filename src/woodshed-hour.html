@@ -280,7 +280,7 @@ body.popout header.top,body.popout footer.status{display:none}
 @media (max-width:760px){.tool-split{grid-template-columns:minmax(0,1fr)}}
 .tctrl{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end}
 .tsel{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);font-weight:500;min-width:0}
-.tsel select,.tsel textarea{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:6px 8px;color:var(--ink);font-size:14px;max-width:100%}
+.tsel select,.tsel textarea,.tsel input{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:6px 8px;color:var(--ink);font-size:14px;max-width:100%}
 .tsel textarea{font-family:var(--f-mono);width:100%;min-width:220px;resize:vertical}
 .tout{font-size:16px;background:var(--sunk);border-radius:6px;padding:10px 12px;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}
 .kchips{display:flex;flex-wrap:wrap;gap:6px}
@@ -319,6 +319,13 @@ button.kchip:hover{border-color:var(--accent)}
 .fb-dot.root circle{fill:var(--accent)}
 .fb-dot.root text{fill:var(--accent-ink)}
 .fb-dot.dim{opacity:.2}
+.fb-dot.lick circle{stroke:var(--ink);stroke-width:3}
+.fb-dot.hot circle{fill:var(--ink);stroke:var(--accent);stroke-width:4}.fb-dot.hot text{fill:var(--surface)}
+.eartab{font-size:14px;line-height:1.35;background:var(--sunk);border-radius:8px;padding:10px 12px;overflow-x:auto;margin:0 0 8px}
+.eartab .tabstr{color:var(--muted)}.eartab .tabn{color:var(--ink);font-weight:600}.eartab .tabn.hot{background:var(--accent);color:var(--accent-ink)}
+.eartab .tabn.ok{color:var(--good)}.eartab .tabn.miss{color:var(--danger)}
+.earphase{font-weight:600;color:var(--muted)}.earphase.call{color:var(--accent)}.earphase.response{color:var(--good)}
+.earres{padding:10px 12px;border-radius:8px;background:var(--sunk);font-size:14px}.earres.ok b{color:var(--good)}.earres.miss b{color:var(--danger)}
 .fb-dot.ping circle{stroke:var(--ink);stroke-width:3}
 .fb-dot.sh-C circle{fill:var(--c-scale)}.fb-dot.sh-A circle{fill:var(--c-melody)}.fb-dot.sh-G circle{fill:var(--c-finger)}.fb-dot.sh-E circle{fill:var(--c-play)}.fb-dot.sh-D circle{fill:var(--c-warmup)}
 .fb-dot.root.sh-C circle,.fb-dot.root.sh-A circle,.fb-dot.root.sh-G circle,.fb-dot.root.sh-E circle,.fb-dot.root.sh-D circle{fill:var(--accent)}
@@ -406,6 +413,7 @@ footer.status .ver{margin-left:auto;white-space:nowrap}
     <nav class="tabs" role="tablist">
       <button role="tab" data-tab="practice" aria-selected="true">Practice</button>
       <button role="tab" data-tab="drums" aria-selected="false">Drums</button>
+      <button role="tab" data-tab="ear" aria-selected="false">Call &amp; Response</button>
       <button role="tab" data-tab="tools" aria-selected="false">Tools</button>
       <button role="tab" data-tab="plan" aria-selected="false">Plan</button>
       <button role="tab" data-tab="library" aria-selected="false">Library</button>
@@ -515,6 +523,7 @@ footer.status .ver{margin-left:auto;white-space:nowrap}
 
   <section id="v-tools" hidden></section>
 
+  <section id="v-ear" hidden></section>
   <section id="v-progress" hidden>
     <div class="stack" id="progress"></div>
   </section>
@@ -525,7 +534,7 @@ footer.status .ver{margin-left:auto;white-space:nowrap}
 <script>
 (function(){
 /* release version: bump with every change (see VERSIONING.md); shown in the footer and saved in backups */
-const APP_VERSION='1.17.0', APP_RELEASED='2026-12-20';
+const APP_VERSION='1.18.0', APP_RELEASED='2026-12-20';
 const CATS = {
   warmup:{label:'Warm-up', v:'--c-warmup'},
   rhythm:{label:'Rhythm & time', v:'--c-rhythm'},
@@ -619,6 +628,7 @@ const LIB = [
   {id:'f1',cat:'finger',name:'Steady thumb',src:OWN,min:5,tempo:true,bpm:60,desc:'Alternate the thumb between two bass strings on a C or G chord for a full minute without stopping. Once it runs on its own, add a melody note on the off-beats.',tip:'The thumb is your drummer. Everything else sits on top of it.'},
   {id:'f2',cat:'finger',name:'Travis pattern through the changes',src:OWN,min:10,tempo:true,bpm:65,desc:'Run the alternating-thumb pattern through the chord changes of one of your fingerstyle songs, without the melody.',tip:'Change chords without breaking the thumb. Practise each change on its own if one keeps stalling.'},
   {id:'f3',cat:'finger',name:'Pinches and even arpeggios',src:OWN,min:5,tempo:true,bpm:60,desc:'Thumb and finger together on beat 1, then arpeggiate p-i-m-a. Aim for even volume across every finger.',tip:'Rest the hand lightly and let the fingers do the work, not the wrist.'},
+  {id:'cr',cat:'melody',name:'Call and response licks',src:'Call & Response tab',min:10,tempo:true,bpm:80,toolTab:'ear',desc:'Open the Call & Response tab: the app plays a short lick from your scale position and you play it back. Start on Easy at a slow tempo; move up a level when you get most of them right.',tip:'Sing the lick back before you play it. If you can sing it, you can find it.'},
   {id:'fc',cat:'finger',name:'Fingerstyle course lesson',src:'Six String Fingerpicking',min:15,tempo:true,bpm:60,rotate:'ssfc',desc:'Plays your current lesson in Six String Fingerpicking\'s Complete Guide to Fingerstyle Guitar (Beginner). Press Next lesson when you have it.',tip:''},
   {id:'fd',cat:'finger',name:'Fingerstyle drill',src:'Fingerstyle drills',min:5,tempo:true,bpm:60,rotate:'ssf',desc:'Cycles through the technique drills from the fingerstyle course, the one you have gone longest without first.',tip:''},
   {id:'ssf1',cat:'finger',course:'ssf',name:'First four patterns with chords',src:SSF,url:SSF_URL+'656e3ea9a2560',min:5,tempo:true,bpm:60,desc:'Run the course\'s first four fingerpicking patterns over a two-chord change, one bar per chord, without stopping at the change.',tip:'Get the pattern going on open strings first if a chord change keeps breaking it.'},
@@ -1392,6 +1402,7 @@ function renderNow(){
     ${e.chords?`<p class="chords mono">${esc(e.chords)}</p>`:''}${e.strum?`<p class="kicker">Strum: ${esc(e.strum)}</p>`:''}
     ${Array.isArray(e.pats)?`<div class="strums">${e.pats.map(strumGrid).join('')}</div>`:''}
     ${e.course==='dyn'?`<p class="sdorder">${esc(SD_ORDER)}</p>`:''}
+    ${e.toolTab?`<p style="margin-top:10px"><button type="button" class="btn small" data-gotab="${esc(e.toolTab)}">Open Call &amp; Response</button></p>`:''}
     ${e.viaCourse?`<div class="songpick"><label for="ssfSel">Lesson:</label><select id="ssfSel">${SSF_COURSE.map(([sec,,ls])=>`<optgroup label="${esc(sec)}">${ls.map(([id,t])=>`<option value="${id}" ${id===ssfCur()?'selected':''}>${esc(t)}</option>`).join('')}</optgroup>`).join('')}</select><button type="button" class="btn small" id="ssfPrev" title="Previous lesson">\u2190</button><button type="button" class="btn small" id="ssfNext" title="Move to the next lesson">Next lesson \u2192</button></div>`:''}
     ${e.viaRhythm?`<div class="songpick"><label for="rhySel">Activity:</label><select id="rhySel">${rhythmOptions(e.id)}</select><button type="button" class="btn small" id="rhyNext" title="Move to the next activity">Next →</button></div>`:''}
     ${e.rotate&&pick.length>1?`<div class="songpick"><label for="songSel">Play a different one:</label><select id="songSel">${pick.map(s=>`<option value="${esc(s.id)}" ${s.id===sid?'selected':''}>${esc(s.name)}</option>`).join('')}</select><button type="button" class="btn small" id="songNext">Next →</button></div>`:''}
@@ -2075,15 +2086,229 @@ $('#v-tools').addEventListener('click',ev=>{
   const dot=t.closest('.fb-dot');if(dot){pluck(+dot.dataset.s,+dot.dataset.f);dot.classList.add('ping');setTimeout(()=>dot.classList.remove('ping'),250)}
 });
 
+/* ---------- Call & Response: licks, scale fluency and ear training ----------
+   The app plays a short lick (the call) from the chosen scale position; you play it back (the response).
+   Settings and scores live in routine.ear, so they sync like the rest of the routine. */
+const EAR_STYLES={
+  blues:{name:'Blues',scale:'minpent',swing:true,desc:'Swung 8ths and triplets, falling phrases that land on the root'},
+  rock:{name:'Rock',scale:'minpent',swing:false,desc:'Straight 8ths, repeated notes and short punchy phrases'},
+  folk:{name:'Folk',scale:'majpent',swing:false,desc:'Smooth, singable steps that settle on the root or 5th'},
+  country:{name:'Country',scale:'majpent',swing:false,desc:'Bouncy 8ths with a hop to the 6th and a landing on the root'},
+  bluegrass:{name:'Bluegrass',scale:'major',swing:false,desc:'Steady 8th-note runs that roll down to the root'}
+};
+const EAR_LEVELS=[['1','1 · Easy: quarter notes, steps'],['2','2 · Medium: 8ths, small skips'],['3','3 · Hard: triplets, 16ths, bigger leaps']];
+const EAR_SHOW=[['during','Show notes as they play'],['after','Hide until I respond (ear training)'],['never','Never show (ear only)']];
+const ear={lick:null,playing:false,phase:'idle',timers:[],result:null,reveal:false,mic:null,heard:[],tries:0};
+function earSet(){const r=state.routine;r.ear=r.ear||{};const e=r.ear;
+  const d={root:'A',type:'minpent',pos:'1',style:'blues',bpm:80,bars:'1',level:'1',show:'during',loop:false,listen:false,click:true};
+  for(const k in d)if(e[k]===undefined)e[k]=d[k];if(!SCALES[e.type])e.type='minpent';e.stats=e.stats||{};return e}
+function earPositions(e){return scalePositions(e.root,e.type)}
+function earPos(e){const ps=earPositions(e);let p=ps.find(q=>String(q.n)===String(e.pos));if(!p){p=ps.find(q=>q.n!=='open'&&!q.nps)||ps[0];e.pos=String(p.n)}return p}
+/* the notes of the position, one per pitch, low to high; s = string (0 = high e) */
+function earPool(e){
+  const p=earPos(e),notes=scaleNotes(e.root,e.type),byPc={};notes.forEach(n=>byPc[n.pc]=n);
+  const seen={},pool=[];
+  [...p.keys].map(k=>k.split(':').map(Number)).sort((a,b)=>b[0]-a[0]||a[1]-b[1]).forEach(([s,f])=>{
+    const midi=LOW_MIDI[5-s]+f,n=byPc[midi%12];if(!n||seen[midi])return;seen[midi]=1;pool.push({s,f,midi,name:n.name,deg:n.deg})});
+  return pool.sort((a,b)=>a.midi-b.midi);
+}
+/* rhythm: a list of note lengths in beats (negative = rest), filling the phrase and ending on a held note */
+function earRhythm(e,beats,rnd){
+  const L=+e.level,st=EAR_STYLES[e.style];
+  const cells=L===1?[[1],[1],[2]]:L===2?[[1],[.5,.5],[.5,.5],[1],[-.5,.5]]:
+    (st.swing?[[1/3,1/3,1/3],[.5,.5],[1],[-.5,.5],[2/3,1/3]]:[[.25,.25,.5],[.5,.25,.25],[.5,.5],[.25,.25,.25,.25],[1],[-.5,.5]]);
+  const out=[];let b=0;const end=beats-(L===1?2:1);
+  while(b<end){let c=cells[Math.floor(rnd()*cells.length)];const len=c.reduce((a,x)=>a+Math.abs(x),0);if(b+len>end)c=[end-b];c.forEach(x=>out.push(x));b+=c.reduce((a,x)=>a+Math.abs(x),0)}
+  out.push(beats-b);return out;
+}
+function earMakeLick(e){
+  const pool=earPool(e);if(pool.length<3)return null;
+  let seed=Math.floor(Math.random()*1e9);const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648};
+  const beats=4*(+e.bars),rh=earRhythm(e,beats,rnd),L=+e.level,style=e.style;
+  const maxStep=L===1?1:L===2?2:4,idx=pool.map((p,i)=>i);
+  const chord=pool.map((p,i)=>i).filter(i=>['1','3',FL+'3','5'].includes(pool[i].deg));
+  const mid=pool.length/2,start=chord.sort((a,b)=>Math.abs(a-mid)-Math.abs(b-mid))[Math.floor(rnd()*Math.min(3,chord.length))];
+  let i=start,dir=style==='bluegrass'||style==='blues'?-1:(rnd()<.5?-1:1);
+  const notes=[];let t=0;const count=rh.filter(x=>x>0).length;let k=0;
+  rh.forEach(len=>{
+    if(len<0){t+=-len;return}
+    k++;
+    if(k===count){// land on the root nearest the current note (or the 5th now and then in folk/country)
+      const goals=pool.map((p,j)=>j).filter(j=>pool[j].deg==='1'||((style==='folk'||style==='country')&&pool[j].deg==='5'&&rnd()<.3));
+      i=goals.sort((a,b)=>Math.abs(a-i)-Math.abs(b-i))[0];
+    }else if(k>1){
+      const rep=(style==='rock'||style==='blues')&&rnd()<.18;
+      if(!rep){if(rnd()<(style==='bluegrass'?.12:.3))dir=-dir;let step=1+Math.floor(rnd()*maxStep);if(L===3&&rnd()<.1)step=Math.min(5,pool.length-1);
+        let j=i+dir*step;if(j<0||j>=pool.length){dir=-dir;j=i+dir*step}i=Math.max(0,Math.min(pool.length-1,j))}
+    }
+    notes.push({...pool[i],t,len});t+=len;
+  });
+  // the second-to-last note leads into the last by step when it can
+  if(notes.length>2){const last=pool.findIndex(p=>p.midi===notes[notes.length-1].midi),pi=pool.findIndex(p=>p.midi===notes[notes.length-2].midi);
+    if(Math.abs(pi-last)>2){const j=last+(pi>last?1:-1);if(pool[j])Object.assign(notes[notes.length-2],{...pool[j],t:notes[notes.length-2].t,len:notes[notes.length-2].len})}}
+  return {notes,beats,swing:EAR_STYLES[style].swing,key:earKey(e)};
+}
+function earKey(e){return e.style+'|'+e.root+' '+e.type+'|L'+e.level}
+/* sound: a plucked string (Karplus-Strong), made once per pitch */
+const ksCache={};let earOut=null;
+function ksBuf(midi){
+  if(ksCache[midi])return ksCache[midi];
+  const sr=ac.sampleRate,f=440*Math.pow(2,(midi-69)/12),N=Math.max(2,Math.round(sr/f)),len=Math.floor(sr*1.8),d=new Float32Array(len);
+  let prev=0;for(let n=0;n<N;n++){const w=Math.random()*2-1;prev=prev*0.5+w*0.5;d[n]=prev*0.6}
+  const damp=midi<52?0.9965:0.9955;
+  for(let n=N;n<len;n++){d[n]=damp*0.5*(d[n-N]+d[n-N-1>=0?n-N-1:0])}
+  const b=ac.createBuffer(1,len,sr);b.getChannelData(0).set(d);return ksCache[midi]=b;
+}
+function earOutNode(){if(!earOut){earOut=ac.createGain();earOut.gain.value=0.9;earOut.connect(ac.destination)}return earOut}
+function earPluck(midi,t,dur,vol){const s=ac.createBufferSource(),g=ac.createGain();s.buffer=ksBuf(midi);g.gain.setValueAtTime(vol||0.8,t);g.gain.setTargetAtTime(0,t+Math.max(0.08,dur),0.06);s.connect(g);g.connect(earOutNode());s.start(t);s.stop(t+dur+0.6)}
+function earClick(t,acc){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=acc?1600:1100;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(acc?0.25:0.14,t+0.003);g.gain.exponentialRampToValueAtTime(0.0001,t+0.05);o.connect(g);g.connect(earOutNode());o.start(t);o.stop(t+0.08)}
+function earStop(){ear.timers.forEach(clearTimeout);ear.timers=[];ear.playing=false;ear.phase='idle';micStop();earPhaseUI();document.querySelectorAll('#v-ear .fb-dot.hot').forEach(d=>d.classList.remove('hot'))}
+function earLater(ms,fn){ear.timers.push(setTimeout(fn,Math.max(0,ms)))}
+/* count-in bar, the call, then the response bar(s) with a soft click; listening runs through the response */
+function earPlay(again){
+  const e=earSet();if(!audio())return;earStop();
+  if(!again||!ear.lick){ear.lick=earMakeLick(e);ear.reveal=false;ear.result=null}
+  const lk=ear.lick;if(!lk){toast('This position has too few notes for a lick.');return}
+  ear.playing=true;ear.result=null;ear.heard=[];renderEar();
+  const spb=60/e.bpm,t0=ac.currentTime+0.15,callAt=t0+4*spb,respAt=callAt+lk.beats*spb,endAt=respAt+lk.beats*spb;
+  for(let b=0;b<4;b++)earClick(t0+b*spb,b===0);
+  const when=x=>{if(!lk.swing)return x;const beat=Math.floor(x+1e-6),frac=x-beat;return Math.abs(frac-.5)<1e-6?beat+2/3:x};
+  lk.notes.forEach((n,j)=>{const at=callAt+when(n.t)*spb,dur=Math.max(0.12,n.len*spb*0.95);earPluck(n.midi,at,dur,0.85);
+    earLater((at-ac.currentTime)*1000,()=>earHot(j,true));earLater((at+Math.min(dur,0.5)-ac.currentTime)*1000,()=>earHot(j,false))});
+  // while listening, the response clicks are unpitched ticks so the microphone does not mistake them for notes
+  const tick=e.listen&&earCanListen()?(t,a)=>noiseHit(t,'highpass',6000,0.7,a?0.35:0.22,0.001,0.025,earOutNode()):earClick;
+  if(e.click)for(let b=0;b<lk.beats;b++)tick(respAt+b*spb,b%4===0);
+  earLater((t0-ac.currentTime)*1000,()=>{ear.phase='count';earPhaseUI()});
+  earLater((callAt-ac.currentTime)*1000,()=>{ear.phase='call';earPhaseUI()});
+  earLater((respAt-ac.currentTime)*1000-150,()=>{ear.phase='response';earPhaseUI();if(e.listen&&earCanListen())micStart()});
+  earLater((endAt-ac.currentTime)*1000+700,()=>{ear.playing=false;ear.phase='idle';
+    if(e.listen&&earCanListen()){micStop();earGrade()}else{ear.reveal=true;renderEar()}
+    if(e.loop)earLater(spb*1000*2,()=>{if(state.tab==='ear')earPlay(e.listen&&ear.result&&!ear.result.ok)})});
+}
+function earHot(j,on){if(EAR_SHOW_NOW()!=='during')return;const n=ear.lick&&ear.lick.notes[j];if(!n)return;
+  const d=document.querySelector(`#v-ear .fb-dot[data-s="${n.s}"][data-f="${n.f}"]`);if(d)d.classList.toggle('hot',on);
+  const c=document.querySelector(`#v-ear [data-tabn="${j}"]`);if(c)c.classList.toggle('hot',on)}
+function EAR_SHOW_NOW(){return earSet().show}
+function earPhaseUI(){const el=$('#earPhase');if(!el)return;const e=earSet();
+  el.textContent={idle:ear.result?'':'Press Play for a call',count:'Count-in\u2026',call:'Listen\u2026',response:e.listen&&earCanListen()?'Your turn: play it back (listening)':'Your turn: play it back'}[ear.phase]||'';
+  el.className='earphase '+ear.phase;const pb=$('#earPlay');if(pb)pb.textContent=ear.playing?'Stop':'Play a new call'}
+/* listening: the web app can use the microphone; the Claude version cannot */
+function earCanListen(){return !window.claude&&!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)}
+async function micStart(){
+  try{try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch(x){}
+    const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    const src=ac.createMediaStreamSource(stream),an=ac.createAnalyser();an.fftSize=2048;src.connect(an);
+    const buf=new Float32Array(an.fftSize);let cur=null,cand=null,candN=0,lastRms=0,quiet=true;
+    const tick=()=>{an.getFloatTimeDomainData(buf);let r=0;for(const x of buf)r+=x*x;r=Math.sqrt(r/buf.length);
+      const onset=r>0.02&&(quiet||r>lastRms*1.9);quiet=r<0.012;lastRms=r;
+      const f=r>0.015?detectPitch(buf,ac.sampleRate):0;
+      if(f){const m=Math.round(69+12*Math.log2(f/440));
+        if(m===cand)candN++;else{cand=m;candN=1}
+        if(candN===3&&(m!==cur||onset)){cur=m;ear.heard.push(m);earHeardUI()}
+        else if(onset&&m===cur&&candN>=1){ear.heard.push(m);earHeardUI()}
+      }else if(quiet){cur=null;cand=null;candN=0}};
+    ear.mic={stream,src,iv:setInterval(tick,23)};
+  }catch(err){toast('Microphone not available: '+(err&&err.name==='NotAllowedError'?'permission was refused':'it could not start'));const e=earSet();e.listen=false;routineChanged(false);renderEar()}
+}
+function micStop(){if(!ear.mic)return;clearInterval(ear.mic.iv);ear.mic.stream.getTracks().forEach(t=>t.stop());try{ear.mic.src.disconnect()}catch(x){}ear.mic=null;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(x){}}
+/* autocorrelation pitch detector, guitar range about 75-1100 Hz */
+function detectPitch(b,sr){
+  const n=b.length,minL=Math.floor(sr/1100),maxL=Math.floor(sr/75);let best=0,bestL=0;const c=new Float32Array(maxL+2);
+  for(let L=minL;L<=maxL+1;L++){let s=0,e1=0,e2=0;for(let i=0;i<n-L;i+=2){s+=b[i]*b[i+L];e1+=b[i]*b[i];e2+=b[i+L]*b[i+L]}c[L]=s/Math.sqrt(e1*e2+1e-12)}
+  for(let L=minL+1;L<=maxL;L++){if(c[L]>c[L-1]&&c[L]>=c[L+1]&&c[L]>best){best=c[L];bestL=L}}
+  if(best<0.85)return 0;
+  // prefer the shortest period with nearly the best match (avoids reading an octave low)
+  for(let L=minL+1;L<bestL;L++)if(c[L]>c[L-1]&&c[L]>=c[L+1]&&c[L]>best*0.93){bestL=L;break}
+  const a=c[bestL-1],m=c[bestL],z=c[bestL+1],sh=(a-z)/(2*(a-2*m+z)||1);return sr/(bestL+(isFinite(sh)?sh:0));
+}
+function earHeardUI(){const el=$('#earHeard');if(el)el.textContent='Heard: '+ear.heard.map(midiName).join(' ')}
+function midiName(m){return ['C','C'+SH,'D','E'+FL,'E','F','F'+SH,'G','A'+FL,'A','B'+FL,'B'][((m%12)+12)%12]}
+/* grading: notes in order (longest common subsequence); right note in the wrong octave counts, but is flagged */
+function earGrade(){
+  const want=ear.lick.notes.map(n=>n.midi),got=ear.heard.slice();
+  const same=(a,b)=>a===b||((a-b)%12===0);const W=want.length,G=got.length,T=[...Array(W+1)].map(()=>new Array(G+1).fill(0));
+  for(let i=W-1;i>=0;i--)for(let j=G-1;j>=0;j--)T[i][j]=same(want[i],got[j])?1+T[i+1][j+1]:Math.max(T[i+1][j],T[i][j+1]);
+  const marks=new Array(W).fill(false);let i=0,j=0;while(i<W&&j<G){if(same(want[i],got[j])){marks[i]=true;i++;j++}else if(T[i+1][j]>=T[i][j+1])i++;else j++}
+  const hit=marks.filter(Boolean).length,ok=hit===W&&G<=W+2;
+  ear.result={ok,marks,hit,W,heard:got,auto:true};earScore(ok);ear.reveal=true;renderEar();
+}
+function earScore(ok){const e=earSet(),k=ear.lick?ear.lick.key:earKey(e),s=e.stats[k]||(e.stats[k]={tries:0,right:0});s.tries++;if(ok)s.right++;s.last=Date.now();routineChanged(false)}
+function earTab(lk,show,marks){
+  const cols=lk.notes.map((n,j)=>({j,s:n.s,f:String(n.f)}));const w=cols.map(c=>c.f.length+2);
+  const lines=OPEN.map((o,s)=>`<span class="tabstr">${o.n}|</span>`+cols.map((c,k)=>{
+    return c.s===s?`<span data-tabn="${c.j}" class="tabn ${marks?(marks[c.j]?'ok':'miss'):''}">${esc(('-'+(show?c.f:'?')).padEnd(w[k],'-'))}</span>`:'-'.repeat(w[k])}).join('')+'|');
+  return `<pre class="eartab mono" aria-label="Tab of the lick">${lines.join('\n')}</pre>`;
+}
+function renderEar(){
+  const el=$('#v-ear');if(!el)return;const e=earSet(),p=earPos(e),notes=scaleNotes(e.root,e.type),byPc={};notes.forEach(n=>byPc[n.pc]=n);
+  const positions=earPositions(e).filter(q=>q.n!=='open'),lk=ear.lick,show=e.show==='during'||ear.reveal;
+  const lickKeys=lk&&show?new Set(lk.notes.map(n=>n.s+':'+n.f)):new Set();
+  const frets=Math.max(15,p.hi+1),marks=[];
+  for(let s=0;s<6;s++)for(let f=0;f<=frets;f++){const n=byPc[(OPEN[s].pc+f)%12];if(!n)continue;const inPos=p.keys.has(s+':'+f);
+    marks.push({s,f,label:n.deg,cls:(n.deg==='1'?'root ':'')+(inPos?'':'dim ')+(lickKeys.has(s+':'+f)?'lick':''),title:`${n.name} (${n.deg}), ${OPEN[s].n} string, fret ${f}`})}
+  const st=e.stats[earKey(e)],canL=earCanListen(),res=ear.result;
+  el.innerHTML=`<div class="stack">
+    <div class="panel stack">
+      <div><h2>Call &amp; Response</h2><p class="muted" style="font-size:14px;margin-top:4px;max-width:72ch">The app plays a short lick from the scale position below. Play it back on your guitar. ${canL?'Turn on Listen and the app checks your answer with the microphone.':'In this version you mark your own answer; the home-screen web app can listen through the microphone and check it for you.'}</p></div>
+      <div class="tctrl">
+        ${sel('ear.style',Object.keys(EAR_STYLES).map(k=>[k,EAR_STYLES[k].name]),e.style,'Style')}
+        ${sel('ear.root',rootOpts,e.root,'Key')}
+        ${sel('ear.type',Object.keys(SCALES).map(k=>[k,SCALES[k].name]),e.type,'Scale')}
+        ${sel('ear.pos',positions.map(q=>[String(q.n),q.nps?'3NPS position '+q.k+' (frets '+q.lo+'\u2013'+q.hi+')':'Pattern '+q.n+(q.shape?' \u00b7 '+q.shape+' shape':'')+' (frets '+q.lo+'\u2013'+q.hi+')']),e.pos,'Position')}
+        ${sel('ear.level',EAR_LEVELS,e.level,'Complexity')}
+        ${sel('ear.bars',[['1','1 bar'],['2','2 bars']],e.bars,'Length')}
+        <label class="tsel"><span>Tempo</span><input type="number" data-earnum="bpm" min="40" max="200" value="${e.bpm}" style="width:84px" aria-label="Tempo in BPM"></label>
+        ${sel('ear.show',EAR_SHOW,e.show,'Show the lick')}
+      </div>
+      <div class="row" style="gap:16px;flex-wrap:wrap">
+        <label class="lbl dchk"><input type="checkbox" data-earchk="click" ${e.click?'checked':''}> Click during my turn</label>
+        <label class="lbl dchk"><input type="checkbox" data-earchk="loop" ${e.loop?'checked':''}> Keep going (next call after each answer${canL?'; a missed lick repeats':''})</label>
+        ${canL?`<label class="lbl dchk"><input type="checkbox" data-earchk="listen" ${e.listen?'checked':''}> Listen and check my answer (microphone)</label>`:''}
+      </div>
+      <p class="muted" style="font-size:13px">${esc(EAR_STYLES[e.style].desc)}.</p>
+    </div>
+    <div class="panel stack">
+      <div class="row" style="gap:10px;flex-wrap:wrap;align-items:center">
+        <button type="button" class="btn primary" id="earPlay">${ear.playing?'Stop':'Play a new call'}</button>
+        <button type="button" class="btn" id="earAgain" ${lk?'':'disabled'}>Hear it again</button>
+        <span class="earphase ${ear.phase}" id="earPhase" aria-live="polite"></span>
+      </div>
+      <div class="fb-scroll">${fretboardSVG(marks,frets,pretty(e.root)+' '+SCALES[e.type].name+', position '+p.n)}</div>
+      <p class="muted" style="font-size:13px">Numbers are scale degrees; the position you are working in is bright, the rest of the neck is faded. ${show&&lk?'Notes of the lick are outlined.':''}</p>
+      ${lk?`<div>${earTab(lk,show,res&&res.marks)}${!show?'<button type="button" class="btn small" id="earReveal">Show the answer</button>':''}</div>`:''}
+      ${res?`<div class="earres ${res.ok?'ok':'miss'}" role="status"><b>${res.ok?'Got it!':res.auto?res.hit+' of '+res.W+' notes in order':'Marked as missed'}</b>${res.auto?` <span id="earHeard">Heard: ${esc(res.heard.map(midiName).join(' ')||'nothing')}</span>`:''}</div>`:'<p class="muted" id="earHeard" style="font-size:13px"></p>'}
+      ${lk&&!ear.playing&&!(res&&res.auto)?`<div class="row" style="gap:8px"><span class="lbl">How did it go?</span><button type="button" class="btn small" data-earself="1">I got it</button><button type="button" class="btn small" data-earself="0">I missed it</button></div>`:''}
+      <p class="muted" style="font-size:13px">${st?`This setting: ${st.right} of ${st.tries} right (${Math.round(100*st.right/Math.max(1,st.tries))}%).`:'No answers yet for this setting.'} Start slow and on Easy; when you get most of them right, raise the tempo or the complexity, or move to the next position.</p>
+    </div>
+  </div>`;
+  earPhaseUI();
+}
+$('#v-ear').addEventListener('change',ev=>{const t=ev.target,e=earSet();
+  if(t.dataset.set){const k=t.dataset.set.split('.')[1];e[k]=t.value;if(k==='style')e.type=EAR_STYLES[t.value].scale;if(k==='type'||k==='style'||k==='root')e.pos='1';if(['type','style','root','pos','level','bars'].includes(k)){ear.lick=null;ear.result=null}}
+  else if(t.dataset.earchk)e[t.dataset.earchk]=t.checked;
+  else if(t.dataset.earnum)e.bpm=Math.max(40,Math.min(200,+t.value||80));
+  else return;
+  routineChanged(false);if(!ear.playing)renderEar();
+});
+$('#v-ear').addEventListener('click',ev=>{const t=ev.target;
+  if(t.closest('#earPlay')){if(ear.playing){earStop();renderEar()}else earPlay(false);return}
+  if(t.closest('#earAgain')){earPlay(true);return}
+  if(t.closest('#earReveal')){ear.reveal=true;renderEar();return}
+  const sg=t.closest('[data-earself]');if(sg){const ok=sg.dataset.earself==='1';ear.result={ok,auto:false};earScore(ok);ear.reveal=true;renderEar();return}
+  const dot=t.closest('.fb-dot');if(dot){pluck(+dot.dataset.s,+dot.dataset.f);dot.classList.add('ping');setTimeout(()=>dot.classList.remove('ping'),250)}
+});
+
 /* ---------- tabs + global ---------- */
 function render(){
   if(POP){renderTools();return}
   document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===state.tab));
-  ['practice','drums','tools','plan','library','progress'].forEach(t=>$('#v-'+t).hidden=t!==state.tab);
+  ['practice','drums','ear','tools','plan','library','progress'].forEach(t=>$('#v-'+t).hidden=t!==state.tab);
+  if(state.tab!=='ear'&&ear.playing)earStop();
   if(run.idx>=blocks().length)run.idx=0;
   if(state.tab==='practice')renderPractice();
   else if(state.tab==='drums')renderDrums();
   else if(state.tab==='tools')renderTools();
+  else if(state.tab==='ear')renderEar();
   else if(state.tab==='plan')renderPlan();
   else if(state.tab==='library')renderLibrary();
   else renderProgress();
@@ -2092,6 +2317,7 @@ document.querySelector('nav.tabs').addEventListener('click',ev=>{const b=ev.targ
 $('#toPlan').onclick=()=>{state.tab='plan';lsSet('wh.tab','plan');render()};
 $('#v-practice').addEventListener('click',ev=>{
   const g=ev.target.closest('[data-go]');if(g){goTo(+g.dataset.go);return}
+  const gt=ev.target.closest('[data-gotab]');if(gt){state.tab=gt.dataset.gotab;lsSet('wh.tab',state.tab);render();window.scrollTo(0,0);return}
 });
 $('#v-practice').addEventListener('change',ev=>{
   const c=ev.target;if(c.dataset.chk==null)return;const b=blocks()[+c.dataset.chk];

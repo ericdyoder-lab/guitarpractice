@@ -2,6 +2,12 @@
 
 Versions follow `MAJOR.MINOR.PATCH` (see VERSIONING.md). Each release is committed as `vX.Y.Z: …` and archived at `versions/X.Y.Z/`.
 
+## 1.18.0 (2026-12-20)
+- New Call & Response tab for licks, scale fluency and ear training. Pick a style (blues, rock, folk, country, bluegrass), key, scale and position; the fretboard shows the position with scale degrees. Play a call: a one-bar count-in, a short lick played on a plucked-string sound, then your turn with a click. The lick lights up on the fretboard and in tab as it plays, or stays hidden until you answer for pure ear training.
+- Settings: complexity (Easy quarter notes and steps; Medium 8ths and small skips; Hard triplets, 16ths and bigger leaps), length (1 or 2 bars), tempo, click during your turn, and Keep going for hands-free rounds.
+- Checking: in the web app, Listen uses the microphone to hear your answer and marks each note right or wrong (right note in another octave counts); a missed lick repeats when Keep going is on. In the Claude version, which cannot use the microphone, you mark your own answer. Scores are kept per style, key, scale and level.
+- Library: a "Call and response licks" exercise (Melody & soloing) with a button that opens the tab.
+
 ## 1.17.0 (2026-12-20)
 - Drums: a wood block. Seven recorded hits in three layers (soft, medium, loud) from Sam Gossner's VSCO "Woodclick" samples (CC0), with a synthesized wood block for the synth kit. Add it to any groove in the editor with "Add a drum".
 
