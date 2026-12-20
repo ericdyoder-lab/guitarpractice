@@ -538,7 +538,7 @@ footer.status .ver{margin-left:auto;white-space:nowrap}
 <script>
 (function(){
 /* release version: bump with every change (see VERSIONING.md); shown in the footer and saved in backups */
-const APP_VERSION='1.13.0', APP_RELEASED='2026-12-20';
+const APP_VERSION='1.13.1', APP_RELEASED='2026-12-20';
 const CATS = {
   warmup:{label:'Warm-up', v:'--c-warmup'},
   rhythm:{label:'Rhythm & time', v:'--c-rhythm'},
@@ -1149,9 +1149,20 @@ function patternGrid(pat,g,label,part,edit){
 const CYCLE={'.':'x','x':'X','X':'o','o':'.'};
 function grooveEditSet(part,k,i,ch){
   const g=G(),r=state.routine;r.grooveEdits=r.grooveEdits||{};
-  const cur=r.grooveEdits[g.id]||{A:{...g.A},B:{...(g.B||g.A)},F:{...(g.F||{})}};
+  const cur=r.grooveEdits[g.id]||{steps:g.steps,A:{...g.A},B:{...(g.B||g.A)},F:{...(g.F||{})}};
   const row=(cur[part][k]||'.'.repeat(g.steps)).split('');row[i]=ch;cur[part][k]=row.join('');
   r.grooveEdits[g.id]=cur;grooveRefresh();routineChanged(false);
+}
+/* resolution: double the grid (8ths -> 16ths, or 6/8 eighths -> 16ths) or halve it again when the in-between steps are empty */
+function grooveRes(g){const per=stepsPerBeat(g);
+  const parts=[g.A,g.B||g.A,g.F||{}],canHalve=(per===4||per===6)&&parts.every(pt=>Object.values(pt).every(r=>[...r].every((c,i)=>i%2===0||c==='.')));
+  return {canDouble:per===2||per===3,canHalve,fine:per===4||per===6}}
+function grooveSetRes(dbl){
+  const g=G(),r=state.routine;r.grooveEdits=r.grooveEdits||{};
+  const conv=pt=>Object.fromEntries(Object.entries(pt||{}).map(([k,row])=>[k,dbl?[...row].map(c=>c+'.').join(''):[...row].filter((c,i)=>i%2===0).join('')]));
+  r.grooveEdits[g.id]={steps:dbl?g.steps*2:g.steps/2,A:conv(g.A),B:conv(g.B||g.A),F:conv(g.F||{})};
+  if(drumsOn())drum.step=dbl?drum.step*2:Math.floor(drum.step/2);
+  grooveRefresh();routineChanged(false);renderDrums();
 }
 function grooveAddRow(part,k){const g=G();grooveEditSet(part,k,0,'.');}
 function grooveReset(){const g=G(),r=state.routine;if(r.grooveEdits)delete r.grooveEdits[g.id];grooveRefresh();routineChanged(false);renderDrums()}
@@ -1163,7 +1174,7 @@ function grooveSaveNew(name){
   grooveRefresh();routineChanged(false);drum.editing=false;setGroove(id);renderDrums();toast('Saved \u201c'+name+'\u201d in My grooves');
 }
 function grooveSaveOver(){const g=G(),r=state.routine,mine=(r.grooves||[]).find(x=>x.id===g.id);if(!mine)return;
-  Object.assign(mine,{A:{...g.A},B:{...(g.B||g.A)},F:{...(g.F||{})}});if(r.grooveEdits)delete r.grooveEdits[g.id];grooveRefresh();routineChanged(false);renderDrums();toast('Saved changes to \u201c'+mine.name+'\u201d')}
+  Object.assign(mine,{steps:g.steps,A:{...g.A},B:{...(g.B||g.A)},F:{...(g.F||{})}});if(r.grooveEdits)delete r.grooveEdits[g.id];grooveRefresh();routineChanged(false);renderDrums();toast('Saved changes to \u201c'+mine.name+'\u201d')}
 function grooveDelete(){const g=G(),r=state.routine;r.grooves=(r.grooves||[]).filter(x=>x.id!==g.id);if(r.grooveEdits)delete r.grooveEdits[g.id];grooveRefresh();routineChanged(false);drum.editing=false;
   const fb=grooveBase(g.from)?g.from:GROOVES[0].id;setGroove(fb);renderDrums();toast('Deleted \u201c'+g.name+'\u201d')}
 const tapTimes=[];
@@ -1190,6 +1201,7 @@ function renderDrums(){
         </div>
         <form class="row gname" id="gNameForm" hidden><label class="lbl" for="gName">Name</label><input id="gName" maxlength="60" required value="${esc((grooveBase(g.id)||g).name)} (my version)"><button class="btn small primary" type="submit">Save</button><button class="btn small" type="button" id="gNameCancel">Cancel</button></form>
         <div class="row gname" id="gDelConfirm" hidden><span>Delete \u201c${esc(g.name)}\u201d for good?</span><button class="btn small primary" type="button" id="gDelYes">Delete</button><button class="btn small" type="button" id="gDelNo">Keep it</button></div>
+        ${ed?(R=>`<div class="row gedit"><span class="lbl">Grid</span>${R.canDouble?`<button type="button" class="btn small" id="gRes16">Add 16th notes</button>`:''}${R.fine?`<button type="button" class="btn small" id="gRes8" ${R.canHalve?'':'disabled'}>Back to 8th notes</button>${R.canHalve?'':'<span class="muted" style="font-size:12px">Clear the in-between 16ths first.</span>'}`:''}</div>`)(grooveRes(g)):''}
         ${ed?`<p class="muted" style="font-size:13px">Tap a square to cycle it: off, hit, accent, ghost note, then off again. Changes play straight away and are kept until you reset or save. Row names are the drums; each beat starts at a line.</p>`:''}
         <div class="dtempo">
           <button class="iconbtn" id="dBpmDn" aria-label="Slower">−</button><input type="number" id="dBpm" min="30" max="260" value="${metro.bpm}" aria-label="Tempo in BPM"><button class="iconbtn" id="dBpmUp" aria-label="Faster">+</button><span class="lbl">BPM</span>
@@ -1228,6 +1240,8 @@ function renderDrums(){
   $('#dVol').oninput=ev=>{metro.drumVol=(+ev.target.value)/100;lsSet('wh.drumVol',metro.drumVol);if(drumBus)drumBus.gain.value=metro.drumVol};
   $('#gEdit').onclick=()=>{drum.editing=!drum.editing;renderDrums()};
   if($('#gReset'))$('#gReset').onclick=grooveReset;
+  if($('#gRes16'))$('#gRes16').onclick=()=>grooveSetRes(true);
+  if($('#gRes8'))$('#gRes8').onclick=()=>grooveSetRes(false);
   if($('#gSaveOver'))$('#gSaveOver').onclick=grooveSaveOver;
   if($('#gSaveNew'))$('#gSaveNew').onclick=()=>{$('#gNameForm').hidden=false;$('#gName').focus();$('#gName').select()};
   $('#gNameCancel').onclick=()=>{$('#gNameForm').hidden=true};

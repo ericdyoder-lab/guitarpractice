@@ -2,6 +2,9 @@
 
 Versions follow `MAJOR.MINOR.PATCH` (see VERSIONING.md). Each release is committed as `vX.Y.Z: …` and archived at `versions/X.Y.Z/`.
 
+## 1.13.1 (2026-12-20)
+- Groove editing: "Add 16th notes" doubles the grid of an 8th-note groove (4/4, 3/4 and 6/8) so you can place 16ths; existing hits stay where they were. "Back to 8th notes" returns to the coarser grid once the in-between 16ths are empty. Works while the drums play, and saved grooves keep their grid.
+
 ## 1.13.0 (2026-12-20)
 - Drums tab: edit any groove. Edit turns the Groove A, Groove B and Fill grids into buttons; tap a square to cycle off, hit, accent, ghost note. "Add a drum" adds a row for any kit sound. Changes play straight away and are kept (marked "edited") until you reset or save.
 - Reset to original restores a built-in groove. Save as new groove asks for a name and stores the edited groove under My grooves in the groove library (and in the Practice tab's groove menu); the original goes back to how it was. Your own grooves can be edited, saved over, undone or deleted.
