@@ -521,7 +521,7 @@ footer.status .ver{margin-left:auto;white-space:nowrap}
 <script>
 (function(){
 /* release version: bump with every change (see VERSIONING.md); shown in the footer and saved in backups */
-const APP_VERSION='1.13.1', APP_RELEASED='2026-12-20';
+const APP_VERSION='1.13.2', APP_RELEASED='2026-12-20';
 const CATS = {
   warmup:{label:'Warm-up', v:'--c-warmup'},
   rhythm:{label:'Rhythm & time', v:'--c-rhythm'},
@@ -827,7 +827,8 @@ const store={mode:'local',col:null,queue:Promise.resolve(),
   },
   saveRoutine(){
     lsSet('wh.routine',state.routine);
-    if(this.mode==='db'){const r=JSON.parse(JSON.stringify(state.routine));this.enqueue(()=>this.col.doc('routine').set(r))}
+    if(this.mode==='db'){const r=JSON.parse(JSON.stringify(state.routine)),mark=routineDirty;this.enqueue(()=>Promise.resolve(this.col.doc('routine').set(r)).then(()=>{if(routineDirty===mark)routineDirty=0}))}
+    else routineDirty=0;
   },
   addSession(s){
     state.sessions.unshift(s); lsSet('wh.sessions',state.sessions);
@@ -851,7 +852,7 @@ function applySnapshot(snap){
     if(!d.exists) return;
     const data=d.data();
     if(d.id==='routine'){
-      if(!d.metadata.hasPendingWrites && JSON.stringify(data)!==JSON.stringify(state.routine)){
+      if(!d.metadata.hasPendingWrites && !routineDirty && JSON.stringify(data)!==JSON.stringify(state.routine)){
         state.routine=normRoutine(data);grooveCache=null;
         lsSet('wh.routine',state.routine); changed=true;
         if(!Array.isArray(data.songs)||data.learning===undefined||data.songs.some(s=>!Array.isArray(s.links))||!data.fbAdded||!data.fbMerged||!data.rsAdded||SEED_CAMPFIRE.some(s=>!(data.cfSeen||[]).includes(s.id))||SEED_CAMPFIRE.some(s=>{const c=(data.campfire||[]).find(x=>x.id===s.id);return c&&(c.rev||1)<(s.rev||1)})) store.saveRoutine();
@@ -1521,7 +1522,8 @@ function exOptions(sel){
   return Object.keys(CATS).map(c=>`<optgroup label="${esc(CATS[c].label)}">${allEx().filter(e=>e.cat===c).map(e=>`<option value="${esc(e.id)}" ${e.id===sel?'selected':''}>${esc(e.name)}</option>`).join('')}</optgroup>`).join('');
 }
 let saveT;
-function routineChanged(rerender){clearTimeout(saveT);saveT=setTimeout(()=>store.saveRoutine(),500);if(rerender)renderPlan();else renderPlanTotal()}
+var routineDirty=0;/* local routine changes not yet confirmed by the account: an incoming copy must not overwrite them */
+function routineChanged(rerender){routineDirty++;clearTimeout(saveT);saveT=setTimeout(()=>store.saveRoutine(),500);if(rerender)renderPlan();else renderPlanTotal()}
 function renderPlanTotal(){
   const t=rtotal();
   $('#planTotal').innerHTML=`<span class="eyebrow">Total</span><span class="n">${t}<small class="muted" style="font-size:14px"> min</small></span>${t===60?'<span class="ok">✓ one hour</span>':`<span class="off">${t>60?t-60+' over':60-t+' under'}</span>`}`;

@@ -2,6 +2,9 @@
 
 Versions follow `MAJOR.MINOR.PATCH` (see VERSIONING.md). Each release is committed as `vX.Y.Z: …` and archived at `versions/X.Y.Z/`.
 
+## 1.13.2 (2026-12-20)
+- Fix: in the Claude version, a copy of your routine arriving from your account in the half-second before a change was saved could overwrite that change (for example a groove edit or the switch to 16th notes). Local changes now win until the account confirms them.
+
 ## 1.13.1 (2026-12-20)
 - Groove editing: "Add 16th notes" doubles the grid of an 8th-note groove (4/4, 3/4 and 6/8) so you can place 16ths; existing hits stay where they were. "Back to 8th notes" returns to the coarser grid once the in-between 16ths are empty. Works while the drums play, and saved grooves keep their grid.
 
