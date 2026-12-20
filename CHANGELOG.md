@@ -2,6 +2,11 @@
 
 Versions follow `MAJOR.MINOR.PATCH` (see VERSIONING.md). Each release is committed as `vX.Y.Z: …` and archived at `versions/X.Y.Z/`.
 
+## 1.13.0 (2026-12-20)
+- Drums tab: edit any groove. Edit turns the Groove A, Groove B and Fill grids into buttons; tap a square to cycle off, hit, accent, ghost note. "Add a drum" adds a row for any kit sound. Changes play straight away and are kept (marked "edited") until you reset or save.
+- Reset to original restores a built-in groove. Save as new groove asks for a name and stores the edited groove under My grooves in the groove library (and in the Practice tab's groove menu); the original goes back to how it was. Your own grooves can be edited, saved over, undone or deleted.
+- Saved grooves and unsaved edits are kept with your routine, so they sync in the Claude version and are included in backups.
+
 ## 1.12.2 (2026-12-20)
 - Ripple groove: the kick is replaced by a softer cajon bass in all three parts.
 

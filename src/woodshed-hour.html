@@ -258,6 +258,14 @@ form.custom .chk{flex-direction:row;align-items:center;gap:8px}
 .pgrid .pc.v1{background:var(--accent)}
 .pgrid .pc.v2{background:color-mix(in srgb,var(--accent) 60%,var(--sunk))}
 .pgrid .pc.v3{background:color-mix(in srgb,var(--accent) 28%,var(--sunk))}
+.pgrid.editing .pc{height:26px;border:0;padding:0;cursor:pointer;font:inherit}
+.pgrid.editing .pc:hover{outline:2px solid color-mix(in srgb,var(--accent) 50%,transparent)}
+.pgrid.editing .pc:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.addrow{display:inline-flex;gap:6px;align-items:center;margin-top:8px;font-size:12px}
+.addrow select,.gname input{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:6px;padding:5px 6px}
+.gname[hidden]{display:none!important}
+.gedit{gap:8px;flex-wrap:wrap}.gname{gap:8px;flex-wrap:wrap;align-items:center}.gname input{min-width:0;flex:1 1 180px}
+.edtag{font-size:11px;font-weight:600;color:var(--accent);text-transform:none;letter-spacing:0}
 /* tools */
 .tools-nav{display:flex;gap:6px;flex-wrap:wrap}
 .tools-nav button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 13px;font-size:14px;font-weight:500;color:var(--muted)}
@@ -513,7 +521,7 @@ footer.status .ver{margin-left:auto;white-space:nowrap}
 <script>
 (function(){
 /* release version: bump with every change (see VERSIONING.md); shown in the footer and saved in backups */
-const APP_VERSION='1.12.2', APP_RELEASED='2026-12-20';
+const APP_VERSION='1.13.0', APP_RELEASED='2026-12-20';
 const CATS = {
   warmup:{label:'Warm-up', v:'--c-warmup'},
   rhythm:{label:'Rhythm & time', v:'--c-rhythm'},
@@ -693,7 +701,7 @@ function normRoutine(r){
   out.rsAdded=true;
   return out;
 }
-state.routine=normRoutine(state.routine);
+state.routine=normRoutine(state.routine);grooveCache=null;
 lsSet('wh.routine',state.routine); // keep block ids stable across reloads so today's progress lines up
 const blankRun=()=>({idx:0,remaining:null,running:false,endAt:0,done:{},bpm:{},song:{},drill:{},played:{},notes:'',feel:0,day:dayStr()});
 let run = lsGet('wh.run',null);
@@ -844,7 +852,7 @@ function applySnapshot(snap){
     const data=d.data();
     if(d.id==='routine'){
       if(!d.metadata.hasPendingWrites && JSON.stringify(data)!==JSON.stringify(state.routine)){
-        state.routine=normRoutine(data);
+        state.routine=normRoutine(data);grooveCache=null;
         lsSet('wh.routine',state.routine); changed=true;
         if(!Array.isArray(data.songs)||data.learning===undefined||data.songs.some(s=>!Array.isArray(s.links))||!data.fbAdded||!data.fbMerged||!data.rsAdded||SEED_CAMPFIRE.some(s=>!(data.cfSeen||[]).includes(s.id))||SEED_CAMPFIRE.some(s=>{const c=(data.campfire||[]).find(x=>x.id===s.id);return c&&(c.rev||1)<(s.rev||1)})) store.saveRoutine();
       }
@@ -1032,8 +1040,20 @@ const GROOVES=[
     A:{k:'x.....x.....',s:'...X.....X..',h:'x.xx.xx.xx.x'},B:{k:'x..x..x..x..',s:'...X.....X..',y:'X.xX.xX.xX.x'},F:{k:'x...........',s:'...x.xx.xX.X',l:'......x.x...'}}
 ];
 const drum={groove:lsGet('wh.groove','two-beat'),kit:lsGet('wh.kit','acoustic'),next:null,phase:'idle',part:'A',step:0,bar:0,queue:null,crash:false,countIn:lsGet('wh.countIn',true),lastTap:0};
-if(!GROOVES.some(g=>g.id===drum.groove))drum.groove='two-beat';
-function G(){return GROOVES.find(g=>g.id===drum.groove)||GROOVES[0]}
+/* groove library: the built-in GROOVES plus grooves you saved (routine.grooves, style "My grooves").
+   Edits you have not saved live in routine.grooveEdits[id] = {A,B,F} and are layered on top; Reset removes them. */
+const MY_STYLE='My grooves',PARTS=['A','B','F'];
+var grooveCache=null;
+function grooveRefresh(){grooveCache=null}
+function grooves(){
+  if(grooveCache)return grooveCache;
+  const r=state.routine||{},ed=r.grooveEdits||{},mine=Array.isArray(r.grooves)?r.grooves:[];
+  grooveCache=GROOVES.concat(mine.map(g=>({...g,style:MY_STYLE,mine:true}))).map(g=>ed[g.id]?{...g,...ed[g.id],edited:true}:g);
+  return grooveCache;
+}
+function grooveBase(id){const r=state.routine||{};return GROOVES.find(g=>g.id===id)||(r.grooves||[]).find(g=>g.id===id)||null}
+if(!GROOVES.some(g=>g.id===drum.groove)&&!/^u-/.test(drum.groove))drum.groove='two-beat';
+function G(){const all=grooves();return all.find(g=>g.id===drum.groove)||all[0]}
 function stepsPerBeat(g){return g.steps/g.beats}
 function drumSchedule(){
   while(metro.next<ac.currentTime+0.12){
@@ -1074,17 +1094,17 @@ function pedal(){
   drum.lastTap=now;drumUI();
 }
 function drumEnd(){if(!drumsOn())return;if(drum.phase==='count'){metroStop();return}if(drum.phase!=='end'&&drum.phase!=='done')drum.queue='end';drumUI()}
-function setGroove(id){if(!GROOVES.some(g=>g.id===id))return;if(drumsOn()&&id!==drum.groove)drum.next=id;else{drum.groove=id;drum.next=null}lsSet('wh.groove',id);drumUI()}
+function setGroove(id){if(!grooves().some(g=>g.id===id))return;drum.editing=false;if(drumsOn()&&id!==drum.groove)drum.next=id;else{drum.groove=id;drum.next=null}lsSet('wh.groove',id);drumUI()}
 function drumPhaseText(){
   if(!drumsOn())return 'Stopped';
   const ph={count:'Count-in',A:'Groove A',B:'Groove B',fill:'Fill',end:'Ending',done:'Ending'}[drum.phase]||'';
   const q=drum.queue==='fill'?' · fill next bar':drum.queue==='end'?' · ending next bar':'';
-  const n=drum.next?' · switching to '+(GROOVES.find(g=>g.id===drum.next)||{}).name+' next bar':'';
+  const n=drum.next?' · switching to '+(grooves().find(g=>g.id===drum.next)||{}).name+' next bar':'';
   return ph+q+n;
 }
 function drumDots(n){return Array.from({length:n},(_,i)=>`<span class="beat" data-beat="${i}">${i+1}</span>`).join('')}
-function grooveOptions(){const styles=[...new Set(GROOVES.map(g=>g.style))];
-  return styles.map(s=>`<optgroup label="${esc(s)}">${GROOVES.filter(g=>g.style===s).map(g=>`<option value="${g.id}" ${g.id===drum.groove?'selected':''}>${esc(g.name)} (${esc(g.sig)})</option>`).join('')}</optgroup>`).join('')}
+function grooveOptions(){const all=grooves(),styles=[...new Set(all.map(g=>g.style))];
+  return styles.map(s=>`<optgroup label="${esc(s)}">${all.filter(g=>g.style===s).map(g=>`<option value="${g.id}" ${g.id===drum.groove?'selected':''}>${esc(g.name)} (${esc(g.sig)})</option>`).join('')}</optgroup>`).join('')}
 /* re-render whichever metronome views are on screen after the mode or groove changes */
 function refreshMetroViews(){if(state.tab==='practice')renderNow();if(state.tab==='drums')renderDrums();drumUI()}
 function drumUI(){
@@ -1099,14 +1119,40 @@ function drumUI(){
   const gv=$('#grooveView');if(gv&&gv.dataset.g!==drum.groove)renderDrums();
   if(!on)document.querySelectorAll('[data-beat]').forEach(el=>el.classList.remove('on'));
 }
-function patternGrid(pat,g,label){
+const HIT_NAME={X:'accent','x':'hit',o:'ghost note','.':'off'};
+function patternGrid(pat,g,label,part,edit){
   const keys=Object.keys(pat);const per=stepsPerBeat(g);
-  return `<div class="pgrid-wrap"><p class="eyebrow">${esc(label)}</p><div class="pgrid" style="--n:${g.steps}">${keys.map(k=>`<span class="pk">${esc(KIT_NAMES[k]||k)}</span>${[...pat[k]].map((c,i)=>`<i class="pc ${c==='X'?'v1':c==='x'?'v2':c==='o'?'v3':''} ${i%per===0?'bs':''}"></i>`).join('')}`).join('')}</div></div>`;
+  const cell=(k,c,i)=>{const cls=`pc ${c==='X'?'v1':c==='x'?'v2':c==='o'?'v3':''} ${i%per===0?'bs':''}`;
+    return edit?`<button type="button" class="${cls}" data-cell="${part}|${k}|${i}" aria-label="${esc((KIT_NAMES[k]||k)+', step '+(i+1)+': '+HIT_NAME[c])}"></button>`:`<i class="${cls}"></i>`};
+  const add=edit?Object.keys(KIT_NAMES).filter(k=>!keys.includes(k)):[];
+  return `<div class="pgrid-wrap"><p class="eyebrow">${esc(label)}</p><div class="pgrid${edit?' editing':''}" style="--n:${g.steps}">${keys.map(k=>`<span class="pk">${esc(KIT_NAMES[k]||k)}</span>${[...pat[k]].map((c,i)=>cell(k,c,i)).join('')}`).join('')}</div>
+    ${add.length?`<label class="lbl addrow">Add a drum <select data-addrow="${part}"><option value="">Choose\u2026</option>${add.map(k=>`<option value="${k}">${esc(KIT_NAMES[k])}</option>`).join('')}</select></label>`:''}</div>`;
 }
+/* editing: tap a cell to cycle off -> hit -> accent -> ghost -> off; changes play straight away and are kept until Reset or Save */
+const CYCLE={'.':'x','x':'X','X':'o','o':'.'};
+function grooveEditSet(part,k,i,ch){
+  const g=G(),r=state.routine;r.grooveEdits=r.grooveEdits||{};
+  const cur=r.grooveEdits[g.id]||{A:{...g.A},B:{...(g.B||g.A)},F:{...(g.F||{})}};
+  const row=(cur[part][k]||'.'.repeat(g.steps)).split('');row[i]=ch;cur[part][k]=row.join('');
+  r.grooveEdits[g.id]=cur;grooveRefresh();routineChanged(false);
+}
+function grooveAddRow(part,k){const g=G();grooveEditSet(part,k,0,'.');}
+function grooveReset(){const g=G(),r=state.routine;if(r.grooveEdits)delete r.grooveEdits[g.id];grooveRefresh();routineChanged(false);renderDrums()}
+function grooveSaveNew(name){
+  const g=G(),r=state.routine;r.grooves=Array.isArray(r.grooves)?r.grooves:[];
+  const id='u-'+Date.now().toString(36);
+  r.grooves.push({id,name,sig:g.sig,steps:g.steps,beats:g.beats,desc:'My groove, made from '+(grooveBase(g.id)||g).name+'.',from:g.id,A:{...g.A},B:{...(g.B||g.A)},F:{...(g.F||{})}});
+  if(r.grooveEdits)delete r.grooveEdits[g.id];// the original goes back to how it was
+  grooveRefresh();routineChanged(false);drum.editing=false;setGroove(id);renderDrums();toast('Saved \u201c'+name+'\u201d in My grooves');
+}
+function grooveSaveOver(){const g=G(),r=state.routine,mine=(r.grooves||[]).find(x=>x.id===g.id);if(!mine)return;
+  Object.assign(mine,{A:{...g.A},B:{...(g.B||g.A)},F:{...(g.F||{})}});if(r.grooveEdits)delete r.grooveEdits[g.id];grooveRefresh();routineChanged(false);renderDrums();toast('Saved changes to \u201c'+mine.name+'\u201d')}
+function grooveDelete(){const g=G(),r=state.routine;r.grooves=(r.grooves||[]).filter(x=>x.id!==g.id);if(r.grooveEdits)delete r.grooveEdits[g.id];grooveRefresh();routineChanged(false);drum.editing=false;
+  const fb=grooveBase(g.from)?g.from:GROOVES[0].id;setGroove(fb);renderDrums();toast('Deleted \u201c'+g.name+'\u201d')}
 const tapTimes=[];
 function renderDrums(){
-  const g=G(), el=$('#v-drums');
-  const styles=[...new Set(GROOVES.map(x=>x.style))];
+  const g=G(), el=$('#v-drums'), all=grooves(), ed=!!drum.editing;
+  const styles=[...new Set(all.map(x=>x.style))];
   el.innerHTML=`
   <div class="stack">
     <div class="drum-top">
@@ -1117,7 +1163,17 @@ function renderDrums(){
         <div class="row" style="justify-content:center"><button class="btn" id="dFill">Fill</button><button class="btn" id="dEnd">End</button><button class="btn" id="dStop">Stop</button></div>
       </div>
       <div class="panel stack" id="grooveView" data-g="${g.id}">
-        <div><p class="eyebrow">${esc(g.style)} · ${esc(g.sig)}</p><h2>${esc(g.name)}</h2><p class="muted" style="font-size:14px;margin-top:4px">${esc(g.desc)}</p></div>
+        <div><p class="eyebrow">${esc(g.style)} · ${esc(g.sig)}${g.edited?' · <span class="edtag">edited</span>':''}</p><h2>${esc(g.name)}</h2><p class="muted" style="font-size:14px;margin-top:4px">${esc(g.desc)}</p></div>
+        <div class="row gedit">
+          <button type="button" class="btn small" id="gEdit" aria-pressed="${ed}">${ed?'Done editing':'Edit'}</button>
+          ${g.edited?`<button type="button" class="btn small" id="gReset">${g.mine?'Undo changes':'Reset to original'}</button>`:''}
+          ${ed||g.edited?`<button type="button" class="btn small" id="gSaveNew">Save as new groove\u2026</button>`:''}
+          ${g.mine&&g.edited?`<button type="button" class="btn small" id="gSaveOver">Save changes</button>`:''}
+          ${g.mine&&ed?`<button type="button" class="btn small ghost" id="gDel">Delete groove\u2026</button>`:''}
+        </div>
+        <form class="row gname" id="gNameForm" hidden><label class="lbl" for="gName">Name</label><input id="gName" maxlength="60" required value="${esc((grooveBase(g.id)||g).name)} (my version)"><button class="btn small primary" type="submit">Save</button><button class="btn small" type="button" id="gNameCancel">Cancel</button></form>
+        <div class="row gname" id="gDelConfirm" hidden><span>Delete \u201c${esc(g.name)}\u201d for good?</span><button class="btn small primary" type="button" id="gDelYes">Delete</button><button class="btn small" type="button" id="gDelNo">Keep it</button></div>
+        ${ed?`<p class="muted" style="font-size:13px">Tap a square to cycle it: off, hit, accent, ghost note, then off again. Changes play straight away and are kept until you reset or save. Row names are the drums; each beat starts at a line.</p>`:''}
         <div class="dtempo">
           <button class="iconbtn" id="dBpmDn" aria-label="Slower">−</button><input type="number" id="dBpm" min="30" max="260" value="${metro.bpm}" aria-label="Tempo in BPM"><button class="iconbtn" id="dBpmUp" aria-label="Faster">+</button><span class="lbl">BPM</span>
           <button class="btn small" id="dTap">Tap tempo</button>
@@ -1128,12 +1184,12 @@ function renderDrums(){
           <label class="lbl dvol">Drum volume <input type="range" id="dVol" min="0" max="100" value="${Math.round(metro.drumVol*100)}"></label>
         </div>
         <p class="muted" id="kitStatus" style="font-size:13px" aria-live="polite"></p>
-        ${patternGrid(g.A,g,'Groove A')}${patternGrid(g.B||g.A,g,'Groove B')}
+        ${patternGrid(g.A,g,'Groove A','A',ed)}${patternGrid(g.B||g.A,g,'Groove B','B',ed)}${ed||g.F?patternGrid(g.F||{},g,'Fill','F',ed):''}
       </div>
     </div>
     <div class="panel stack">
       <div><h2>Grooves</h2><p class="muted" style="font-size:14px;margin-top:4px">Pick a groove at any time. If the drums are playing, the change happens at the next bar line.</p></div>
-      ${styles.map(s=>`<div><p class="eyebrow" style="margin-bottom:6px">${esc(s)}</p><div class="groove-grid">${GROOVES.filter(x=>x.style===s).map(x=>`<button type="button" class="groove" data-groove="${x.id}" aria-pressed="${x.id===drum.groove}"><b>${esc(x.name)}</b><span>${esc(x.sig)} · ${esc(x.desc)}</span></button>`).join('')}</div></div>`).join('')}
+      ${styles.map(s=>`<div><p class="eyebrow" style="margin-bottom:6px">${esc(s)}</p><div class="groove-grid">${all.filter(x=>x.style===s).map(x=>`<button type="button" class="groove" data-groove="${x.id}" aria-pressed="${x.id===drum.groove}"><b>${esc(x.name)}${x.edited?' <span class="edtag">edited</span>':''}</b><span>${esc(x.sig)} · ${esc(x.desc)}</span></button>`).join('')}</div></div>`).join('')}
     </div>
     <div class="panel">
       <h3>Hands-free</h3>
@@ -1153,6 +1209,17 @@ function renderDrums(){
   loadKit();kitUI();
   $('#dCount').onchange=ev=>{drum.countIn=ev.target.checked;lsSet('wh.countIn',drum.countIn)};
   $('#dVol').oninput=ev=>{metro.drumVol=(+ev.target.value)/100;lsSet('wh.drumVol',metro.drumVol);if(drumBus)drumBus.gain.value=metro.drumVol};
+  $('#gEdit').onclick=()=>{drum.editing=!drum.editing;renderDrums()};
+  if($('#gReset'))$('#gReset').onclick=grooveReset;
+  if($('#gSaveOver'))$('#gSaveOver').onclick=grooveSaveOver;
+  if($('#gSaveNew'))$('#gSaveNew').onclick=()=>{$('#gNameForm').hidden=false;$('#gName').focus();$('#gName').select()};
+  $('#gNameCancel').onclick=()=>{$('#gNameForm').hidden=true};
+  $('#gNameForm').onsubmit=ev=>{ev.preventDefault();const n=$('#gName').value.trim();if(n)grooveSaveNew(n)};
+  if($('#gDel'))$('#gDel').onclick=()=>{$('#gDelConfirm').hidden=false};
+  $('#gDelNo').onclick=()=>{$('#gDelConfirm').hidden=true};$('#gDelYes').onclick=grooveDelete;
+  el.querySelectorAll('[data-cell]').forEach(c=>c.onclick=()=>{const [part,k,i]=c.dataset.cell.split('|');const g=G();const cur=((part==='B'?(g.B||g.A):part==='F'?(g.F||{}):g.A)[k]||'.'.repeat(g.steps))[+i];grooveEditSet(part,k,+i,CYCLE[cur]||'x');
+    const sc=window.scrollY;renderDrums();window.scrollTo(0,sc);const again=$(`[data-cell="${c.dataset.cell}"]`);if(again)again.focus()});
+  el.querySelectorAll('[data-addrow]').forEach(se=>se.onchange=()=>{if(se.value){grooveAddRow(se.dataset.addrow,se.value);renderDrums()}});
   el.querySelectorAll('[data-groove]').forEach(bt=>bt.onclick=()=>{setGroove(bt.dataset.groove);if(!drumsOn())renderDrums();else el.querySelectorAll('[data-groove]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.groove===bt.dataset.groove))});
 }
 
@@ -1663,14 +1730,14 @@ function readBackup(file){
 }
 function applyBackup(d){
   if(!d)return;
-  state.routine=normRoutine(d.routine);store.saveRoutine();
+  state.routine=normRoutine(d.routine);grooveCache=null;store.saveRoutine();
   const have={};state.sessions.forEach(s=>{have[s.id]=JSON.stringify(s)});
   d.sessions.forEach(s=>{if(s&&typeof s.id==='string'&&s.id.indexOf('s-')===0&&have[s.id]!==JSON.stringify(s))store.putSession(s)});
   Object.keys(d.prefs||{}).forEach(k=>{if(PREF_KEYS.includes(k))lsSet(k,d.prefs[k])});
   metro.acc=lsGet('wh.accents',{});metro.beatSnd=lsGet('wh.beatSounds',{});
   const snd=lsGet('wh.sound','click');if(SOUNDS[snd]&&snd!=='rest')metro.sound=snd;
   metro.drumVol=lsGet('wh.drumVol',0.8);if(drumBus)drumBus.gain.value=metro.drumVol;
-  drum.kit=lsGet('wh.kit','acoustic');drum.countIn=lsGet('wh.countIn',true);const gr=lsGet('wh.groove',drum.groove);if(GROOVES.some(g=>g.id===gr))drum.groove=gr;
+  drum.kit=lsGet('wh.kit','acoustic');drum.countIn=lsGet('wh.countIn',true);const gr=lsGet('wh.groove',drum.groove);if(GROOVES.some(g=>g.id===gr)||/^u-/.test(gr))drum.groove=gr;
   pendingBackup=null;syncMetroToBlock();render();toast('Backup restored');
 }
 $('#v-progress').addEventListener('change',ev=>{if(ev.target.id==='bkFile'){readBackup(ev.target.files[0]);ev.target.value=''}});
