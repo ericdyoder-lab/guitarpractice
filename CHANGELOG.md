@@ -2,8 +2,11 @@
 
 Versions follow `MAJOR.MINOR.PATCH` (see VERSIONING.md). Each release is committed as `vX.Y.Z: …` and archived at `versions/X.Y.Z/`.
 
+## 1.12.1 (2026-12-20)
+- Ripple groove corrected to 4/4 (it was written as a 3/4 waltz): soft kick on 1 and 3, brushes, tambourine on 2 and 4; Groove B adds cross-stick, shaker and an extra kick.
+
 ## 1.12.0 (2026-12-20)
-- Drums: seven new grooves, all using the existing recorded kit. Bluegrass / country: Boom-chicka brushes, Country shuffle, Country rock. Folk / campfire: Ripple (a gentle 3/4 folk waltz), Stomp and tambourine, Shaker and tambourine (hand percussion only), and a 6/8 jig in bodhrán style.
+- Drums: seven new grooves, all using the existing recorded kit. Bluegrass / country: Boom-chicka brushes, Country shuffle, Country rock. Folk / campfire: Ripple (gentle folk), Stomp and tambourine, Shaker and tambourine (hand percussion only), and a 6/8 jig in bodhrán style.
 
 ## 1.11.0 (2026-12-13)
 - Fingerstyle course: Six String Fingerpicking's Complete Guide to Fingerstyle Guitar (Beginner) is built in. A new "Fingerstyle course lesson" block keeps your place in all 144 lessons (17 sections), links straight to the lesson, gives a practice note for its section, and has a lesson menu with Previous and Next lesson buttons. It starts at Advancing the Thumb with Chords, the first core lesson not yet started.
