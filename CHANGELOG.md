@@ -2,6 +2,9 @@
 
 Versions follow `MAJOR.MINOR.PATCH` (see VERSIONING.md). Each release is committed as `vX.Y.Z: …` and archived at `versions/X.Y.Z/`.
 
+## 1.12.2 (2026-12-20)
+- Ripple groove: the kick is replaced by a softer cajon bass in all three parts.
+
 ## 1.12.1 (2026-12-20)
 - Ripple groove corrected to 4/4 (it was written as a 3/4 waltz): soft kick on 1 and 3, brushes, tambourine on 2 and 4; Groove B adds cross-stick, shaker and an extra kick.
 
